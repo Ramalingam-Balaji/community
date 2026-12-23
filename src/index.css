@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --theme-primary: 0 107 99;
+  --theme-primary-hover: 0 86 79;
+  --theme-primary-dark: 0 75 69;
+  --theme-primary-deep: 0 53 48;
+  --theme-primary-bright: 0 138 128;
+  --theme-accent: 255 106 0;
+  --theme-accent-hover: 232 95 0;
+  --theme-accent-gold: 255 140 43;
+  --theme-accent-soft: 255 241 229;
+  --theme-accent-border: 255 211 176;
+  --theme-sparkle: 124 194 66;
+  --theme-sparkle-soft: 241 249 232;
+  --theme-sparkle-border: 205 232 178;
+  --theme-surface: 255 247 230;
+  --theme-surface-alt: 238 247 246;
+  --theme-border: 226 232 230;
+  --theme-border-strong: 123 181 174;
+  --theme-text: 31 55 58;
+  --theme-text-muted: 92 112 115;
+  --theme-page: 246 249 248;
+}
+
+html, body, #root { height: 100%; }
+body { @apply bg-theme-page font-sans text-theme-ink antialiased; }
+::selection { background: #d2efea; color: #1f373a; }
+* { scrollbar-width: thin; scrollbar-color: #9cc5c0 transparent; }
+
+@layer components {
+  .input { @apply w-full rounded-lg border border-theme-border bg-white px-3 py-2 text-sm text-theme-ink outline-none transition placeholder:text-theme-ink-muted/60 focus:border-theme-primary focus:ring-2 focus:ring-theme-primary/15; }
+  .label { @apply mb-1 block text-xs font-semibold text-theme-ink-muted; }
+  .th { @apply whitespace-nowrap px-4 py-2.5 text-left text-xs font-bold uppercase tracking-wide text-theme-ink-muted; }
+  .td { @apply px-4 py-3 align-middle text-sm; }
+}

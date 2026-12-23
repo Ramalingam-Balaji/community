@@ -1,0 +1,185 @@
+{
+  "published": {
+    "build-muscle": {
+      "profile": null,
+      "rules": null,
+      "posts": [
+        {
+          "id": "post_seed_bm_welcome",
+          "communityId": "build-muscle",
+          "title": "Welcome to the December strength block!",
+          "category": "Tips",
+          "text": "This month we focus on progressive overload and hitting 1.6 g protein per kg on training days. Post your Day 1 meal and lifts below.",
+          "tags": ["Announcement", "Strength"],
+          "imageUrl": "",
+          "isPinned": true,
+          "leader": { "id": "l1", "name": "Rohit Varma" },
+          "approvedAt": "2026-12-15T09:30:00.000Z",
+          "createdAt": "2026-12-15T09:30:00.000Z",
+          "requestId": "req_seed_1"
+        }
+      ],
+      "challenges": [],
+      "events": [],
+      "members": { "removed": [], "roles": {} },
+      "updatedAt": "2026-12-15T09:30:00.000Z"
+    }
+  },
+  "requests": [
+    {
+      "id": "req_seed_1",
+      "communityId": "build-muscle",
+      "communityName": "Build Muscle Community",
+      "type": "post",
+      "action": "create",
+      "targetId": "post_seed_bm_welcome",
+      "summary": "New post: Welcome to the December strength block!",
+      "payload": {
+        "title": "Welcome to the December strength block!",
+        "category": "Tips",
+        "text": "This month we focus on progressive overload and hitting 1.6 g protein per kg on training days. Post your Day 1 meal and lifts below.",
+        "tags": ["Announcement", "Strength"],
+        "imageUrl": "",
+        "isPinned": true
+      },
+      "before": null,
+      "leader": { "id": "l1", "name": "Rohit Varma" },
+      "note": "",
+      "status": "approved",
+      "adminNote": "",
+      "createdAt": "2026-12-15T08:10:00.000Z",
+      "updatedAt": "2026-12-15T09:30:00.000Z",
+      "reviewedAt": "2026-12-15T09:30:00.000Z",
+      "reviewedBy": "Manoj Kumar",
+      "history": [
+        { "status": "pending", "at": "2026-12-15T08:10:00.000Z", "by": "Rohit Varma" },
+        { "status": "approved", "at": "2026-12-15T09:30:00.000Z", "by": "Manoj Kumar", "note": "" }
+      ]
+    },
+    {
+      "id": "req_seed_2",
+      "communityId": "build-muscle",
+      "communityName": "Build Muscle Community",
+      "type": "challenge",
+      "action": "create",
+      "targetId": "challenge_seed_bm_squat",
+      "summary": "New challenge: 14-Day Squat & Protein Streak",
+      "payload": {
+        "title": "14-Day Squat & Protein Streak",
+        "subtitle": "50 bodyweight squats and 1.6 g/kg protein every day for 14 days.",
+        "durationDays": 14,
+        "startDate": "2027-01-05",
+        "goal": "Build Muscle",
+        "rewardCoins": 60,
+        "rewardPoints": 100,
+        "dailyTasks": ["Log every meal with protein grams", "Do 50 squats (split into sets)", "Post one progress photo a week"]
+      },
+      "before": null,
+      "leader": { "id": "l1", "name": "Rohit Varma" },
+      "note": "New Year kick-off for the community.",
+      "status": "pending",
+      "adminNote": "",
+      "createdAt": "2026-12-21T11:05:00.000Z",
+      "updatedAt": "2026-12-21T11:05:00.000Z",
+      "reviewedAt": null,
+      "reviewedBy": "",
+      "history": [{ "status": "pending", "at": "2026-12-21T11:05:00.000Z", "by": "Rohit Varma" }]
+    },
+    {
+      "id": "req_seed_3",
+      "communityId": "build-muscle",
+      "communityName": "Build Muscle Community",
+      "type": "rules",
+      "action": "update",
+      "targetId": "",
+      "summary": "Updated community rules (6 rules)",
+      "payload": {
+        "rules": [
+          "Keep discussions relevant to muscle building, protein, diet and nutrition.",
+          "Be respectful and supportive to all community members.",
+          "Share only genuine experiences and verified nutrition information.",
+          "No spam, self-promotions, or irrelevant links.",
+          "No supplement selling or brand promotion in posts or DMs.",
+          "Follow EatProtein community guidelines at all times."
+        ]
+      },
+      "before": {
+        "rules": [
+          "Keep discussions relevant to muscle building, protein, diet and nutrition.",
+          "Be respectful and supportive to all community members.",
+          "Share only genuine experiences and verified nutrition information.",
+          "No spam, self-promotions, or irrelevant links.",
+          "Follow EatProtein community guidelines at all times."
+        ]
+      },
+      "leader": { "id": "l1", "name": "Rohit Varma" },
+      "note": "Members asked us to stop supplement sellers.",
+      "status": "pending",
+      "adminNote": "",
+      "createdAt": "2026-12-22T16:40:00.000Z",
+      "updatedAt": "2026-12-22T16:40:00.000Z",
+      "reviewedAt": null,
+      "reviewedBy": "",
+      "history": [{ "status": "pending", "at": "2026-12-22T16:40:00.000Z", "by": "Rohit Varma" }]
+    },
+    {
+      "id": "req_seed_4",
+      "communityId": "weight-management",
+      "communityName": "Weight Management Community",
+      "type": "event",
+      "action": "create",
+      "targetId": "event_seed_wm_live",
+      "summary": "New event: Live Q&A: Protein for Fat Loss",
+      "payload": {
+        "title": "Live Q&A: Protein for Fat Loss",
+        "type": "Webinar",
+        "mode": "online",
+        "date": "2027-01-08",
+        "startTime": "19:00",
+        "endTime": "20:00",
+        "location": "",
+        "link": "https://meet.google.com/",
+        "hostName": "Priya Sharma, Nutrition Coach",
+        "capacity": 300,
+        "description": "Bring your questions on satiety, meal timing and staying in a calorie deficit without losing muscle."
+      },
+      "before": null,
+      "leader": { "id": "l2", "name": "Priya Sharma" },
+      "note": "",
+      "status": "changes_requested",
+      "adminNote": "Please add the real meeting link before we publish.",
+      "createdAt": "2026-12-20T10:00:00.000Z",
+      "updatedAt": "2026-12-20T15:20:00.000Z",
+      "reviewedAt": "2026-12-20T15:20:00.000Z",
+      "reviewedBy": "Manoj Kumar",
+      "history": [
+        { "status": "pending", "at": "2026-12-20T10:00:00.000Z", "by": "Priya Sharma" },
+        { "status": "changes_requested", "at": "2026-12-20T15:20:00.000Z", "by": "Manoj Kumar", "note": "Please add the real meeting link before we publish." }
+      ]
+    },
+    {
+      "id": "req_seed_5",
+      "communityId": "weight-management",
+      "communityName": "Weight Management Community",
+      "type": "profile",
+      "action": "update",
+      "targetId": "",
+      "summary": "Updated community details",
+      "payload": {
+        "description": "Lose fat, keep muscle: protein-first meals, daily movement and honest progress tracking."
+      },
+      "before": {
+        "description": "A community for healthy weight management, fat loss, balanced meals, and sustainable habits."
+      },
+      "leader": { "id": "l2", "name": "Priya Sharma" },
+      "note": "",
+      "status": "pending",
+      "adminNote": "",
+      "createdAt": "2026-12-23T07:45:00.000Z",
+      "updatedAt": "2026-12-23T07:45:00.000Z",
+      "reviewedAt": null,
+      "reviewedBy": "",
+      "history": [{ "status": "pending", "at": "2026-12-23T07:45:00.000Z", "by": "Priya Sharma" }]
+    }
+  ]
+}
