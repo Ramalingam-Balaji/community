@@ -7,6 +7,20 @@ const avatarSrc = (key) => (key ? avatars[`../assets/${key}.webp`] : null);
 
 export const cx = (...c) => c.filter(Boolean).join(" ");
 
+// Stops the page behind a drawer or dialog from scrolling. Counted, so nested dialogs work.
+let scrollLocks = 0;
+export function useLockBodyScroll(active) {
+  useEffect(() => {
+    if (!active) return undefined;
+    scrollLocks += 1;
+    document.body.style.overflow = "hidden";
+    return () => {
+      scrollLocks -= 1;
+      if (!scrollLocks) document.body.style.overflow = "";
+    };
+  }, [active]);
+}
+
 export function Card({ children, className = "", ...rest }) {
   return (
     <div className={cx("rounded-2xl border border-theme-border bg-white shadow-card", className)} {...rest}>
@@ -17,11 +31,11 @@ export function Card({ children, className = "", ...rest }) {
 
 export function CardHeader({ icon: Icon, title, action, sub, className = "" }) {
   return (
-    <div className={cx("flex flex-wrap items-start justify-between gap-3 px-5 pb-3 pt-4", className)}>
-      <div className="flex items-center gap-2.5">
-        {Icon && <Icon size={20} className="text-theme-primary" />}
-        <div>
-          <h3 className="whitespace-nowrap text-[17px] font-extrabold text-theme-ink">{title}</h3>
+    <div className={cx("flex flex-wrap items-start justify-between gap-3 px-4 pb-3 pt-4 sm:px-5", className)}>
+      <div className="flex min-w-0 items-center gap-2.5">
+        {Icon && <Icon size={20} className="shrink-0 text-theme-primary" />}
+        <div className="min-w-0">
+          <h3 className="text-base font-extrabold text-theme-ink sm:text-[17px]">{title}</h3>
           {sub && <p className="text-xs text-theme-ink-muted">{sub}</p>}
         </div>
       </div>
@@ -56,7 +70,7 @@ export function Button({ tone = "primary", size = "md", icon: Icon, children, cl
 
 export function IconButton({ icon: Icon, label, tone = "ghost", className = "", ...rest }) {
   return (
-    <button type="button" title={label} aria-label={label} className={cx("inline-flex h-8 w-8 items-center justify-center rounded-lg transition", btnTones[tone], className)} {...rest}>
+    <button type="button" title={label} aria-label={label} className={cx("inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition disabled:cursor-not-allowed disabled:opacity-40 sm:h-8 sm:w-8", btnTones[tone], className)} {...rest}>
       <Icon size={16} />
     </button>
   );
@@ -104,13 +118,18 @@ export function StatCard({ icon: Icon, value, label, delta, tone = "green", onCl
   };
   const up = delta == null || delta >= 0;
   return (
-    <button type="button" onClick={onClick} className={cx("flex min-w-0 items-center gap-3 rounded-2xl border border-theme-border bg-white p-4 text-left shadow-card transition", onClick && "hover:border-theme-primary/40")}>
-      <span className={cx("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", tones[tone])}>
-        <Icon size={22} />
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={!onClick}
+      className={cx("flex min-w-0 flex-col items-start gap-2 rounded-2xl border border-theme-border bg-white p-3 text-left shadow-card transition disabled:cursor-default sm:flex-row sm:items-center sm:gap-3 sm:p-4", onClick && "hover:border-theme-primary/40 active:scale-[0.99]")}
+    >
+      <span className={cx("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11", tones[tone])}>
+        <Icon size={20} />
       </span>
       <span className="min-w-0">
-        <span className="block text-[24px] font-extrabold leading-none text-theme-ink">{value}</span>
-        <span className="mt-1 block text-[13px] font-semibold leading-tight text-theme-ink-muted">{label}</span>
+        <span className="block text-xl font-extrabold leading-none text-theme-ink sm:text-[24px]">{value}</span>
+        <span className="mt-1 block text-xs font-semibold leading-tight text-theme-ink-muted sm:text-[13px]">{label}</span>
         {delta != null && (
           <span className={cx("mt-1 inline-flex items-center gap-1 text-xs font-extrabold", up ? "text-[#3f9a17]" : "text-red-600")}>
             {up ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
@@ -125,14 +144,14 @@ export function StatCard({ icon: Icon, value, label, delta, tone = "green", onCl
 
 export function PageHeader({ title, highlight, sub, actions }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-[28px] font-extrabold leading-tight text-theme-ink">
+    <div className="mb-4 flex flex-col gap-3 sm:mb-5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        <h1 className="text-[22px] font-extrabold leading-tight text-theme-ink sm:text-[28px]">
           {title} {highlight && <span className="text-theme-primary">{highlight}</span>}
         </h1>
-        {sub && <p className="mt-0.5 text-[15px] text-theme-ink-muted">{sub}</p>}
+        {sub && <p className="mt-0.5 text-sm text-theme-ink-muted sm:text-[15px]">{sub}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 [&>button]:flex-1 sm:[&>button]:flex-none">{actions}</div>}
     </div>
   );
 }
@@ -176,7 +195,7 @@ export function Field({ label, children, hint, className = "" }) {
 
 export function Tabs({ tabs, value, onChange, className = "", size = "md" }) {
   return (
-    <div className={cx("inline-flex flex-wrap gap-1 rounded-xl border border-theme-border bg-white p-1", className)}>
+    <div role="tablist" className={cx("no-scrollbar inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-theme-border bg-white p-1", className)}>
       {tabs.map((t) => {
         const [v, l, count] = Array.isArray(t) ? t : [t, t];
         const active = v === value;
@@ -184,8 +203,10 @@ export function Tabs({ tabs, value, onChange, className = "", size = "md" }) {
           <button
             key={v}
             type="button"
+            role="tab"
+            aria-selected={active}
             onClick={() => onChange(v)}
-            className={cx("inline-flex items-center gap-1.5 rounded-lg font-bold transition", size === "sm" ? "px-2.5 py-1 text-xs" : "px-3.5 py-1.5 text-sm", active ? "bg-theme-primary text-white" : "text-theme-ink-muted hover:text-theme-primary")}
+            className={cx("inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg font-bold transition", size === "sm" ? "px-2.5 py-1 text-xs" : "px-3.5 py-1.5 text-sm", active ? "bg-theme-primary text-white" : "text-theme-ink-muted hover:text-theme-primary")}
           >
             {l}
             {count != null && <span className={cx("rounded-full px-1.5 text-[11px]", active ? "bg-white/20" : "bg-theme-surface-alt")}>{count}</span>}
@@ -203,20 +224,32 @@ export function Modal({ open, onClose, title, sub, children, footer, size = "md"
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose]);
+  useLockBodyScroll(open);
   if (!open) return null;
-  const widths = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-3xl", xl: "max-w-5xl" };
+  const widths = { sm: "sm:max-w-md", md: "sm:max-w-xl", lg: "sm:max-w-3xl", xl: "sm:max-w-5xl" };
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/45 p-4 sm:items-center" onMouseDown={onClose}>
-      <div className={cx("my-8 w-full rounded-2xl bg-white shadow-2xl", widths[size])} onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-        <div className="flex items-start justify-between gap-4 border-b border-theme-border px-6 py-4">
-          <div>
-            <h2 className="text-lg font-extrabold text-theme-ink">{title}</h2>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 sm:items-center sm:p-4" onMouseDown={onClose}>
+      <div
+        className={cx("flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-2xl", widths[size])}
+        onMouseDown={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={typeof title === "string" ? title : undefined}
+      >
+        <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-theme-border sm:hidden" aria-hidden="true" />
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-theme-border px-4 py-3 sm:px-6 sm:py-4">
+          <div className="min-w-0">
+            <h2 className="break-words text-base font-extrabold text-theme-ink sm:text-lg">{title}</h2>
             {sub && <p className="text-sm text-theme-ink-muted">{sub}</p>}
           </div>
           <IconButton icon={X} label="Close" onClick={onClose} />
         </div>
-        <div className="max-h-[70vh] overflow-y-auto px-6 py-5">{children}</div>
-        {footer && <div className="flex justify-end gap-2 border-t border-theme-border px-6 py-3">{footer}</div>}
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">{children}</div>
+        {footer && (
+          <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-theme-border px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6 sm:pb-3 [&>button]:flex-1 sm:[&>button]:flex-none">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -251,7 +284,10 @@ export function ConfirmDialog({ open, title, message, confirmLabel = "Confirm", 
   );
 }
 
-// columns: [{ key, label, render?, className?, sortable? }]
+// columns: [{ key, label, render?, className?, sortable?, wide?, mobileActions? }]
+// Below md the rows show as cards: the first column is the card title, columns
+// without a label are actions (top right, or along the bottom with mobileActions: "bottom"),
+// and `wide` columns span the full card width.
 export function DataTable({ columns, rows, empty = "Nothing here yet.", onRowClick, pageSize = 10 }) {
   const [page, setPage] = useState(0);
   const [sort, setSort] = useState(null);
@@ -267,11 +303,62 @@ export function DataTable({ columns, rows, empty = "Nothing here yet.", onRowCli
     : rows;
   const pages = Math.max(1, Math.ceil(sorted.length / pageSize));
   const view = sorted.slice(page * pageSize, page * pageSize + pageSize);
+  const cell = (c, r) => (c.render ? c.render(r) : r[c.key]);
+  const [titleCol, ...restCols] = columns;
+  const fieldCols = restCols.filter((c) => c.label);
+  const topActions = restCols.filter((c) => !c.label && c.mobileActions !== "bottom");
+  const bottomActions = restCols.filter((c) => !c.label && c.mobileActions === "bottom");
+  const sortable = columns.filter((c) => c.sortable);
 
   return (
     <div>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px]">
+      {/* Phones and small tablets: cards */}
+      <div className="md:hidden">
+        {sortable.length > 0 && rows.length > 1 && (
+          <div className="flex items-center gap-2 border-t border-theme-border px-4 py-2.5">
+            <span className="shrink-0 text-xs font-bold text-theme-ink-muted">Sort by</span>
+            <Select
+              className="flex-1"
+              value={sort ? `${sort.key}:${sort.dir}` : ""}
+              onChange={(v) => {
+                if (!v) return setSort(null);
+                const [key, dir] = v.split(":");
+                setSort({ key, dir });
+              }}
+              options={[["", "Default order"], ...sortable.flatMap((c) => [[`${c.key}:desc`, `${c.label} (high → low / Z → A)`], [`${c.key}:asc`, `${c.label} (low → high / A → Z)`]])]}
+            />
+          </div>
+        )}
+        <ul className="divide-y divide-theme-border border-t border-theme-border">
+          {view.map((r) => (
+            <li key={r.id} className={cx("px-4 py-3.5", onRowClick && "cursor-pointer active:bg-theme-surface-alt/60")} onClick={() => onRowClick?.(r)}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1 text-sm">{cell(titleCol, r)}</div>
+                {topActions.map((c) => (
+                  <div key={c.key} className="-mr-1 -mt-1 shrink-0">{cell(c, r)}</div>
+                ))}
+              </div>
+              {fieldCols.length > 0 && (
+                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-3">
+                  {fieldCols.map((c) => (
+                    <div key={c.key} className={cx("min-w-0", c.wide && "col-span-2 sm:col-span-3")}>
+                      <dt className="text-[11px] font-bold uppercase tracking-wide text-theme-ink-muted">{c.label}</dt>
+                      <dd className="mt-0.5 text-sm text-theme-ink">{cell(c, r)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {bottomActions.map((c) => (
+                <div key={c.key} className="mt-3 flex [&>span]:flex [&>span]:w-full [&>span]:gap-2 [&_button]:flex-1">{cell(c, r)}</div>
+              ))}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Tablets and desktop: table */}
+      <div className="hidden overflow-x-auto md:block">
+        <table className="w-full">
           <thead className="border-y border-theme-border bg-theme-surface-alt/60">
             <tr>
               {columns.map((c) => (
@@ -298,10 +385,10 @@ export function DataTable({ columns, rows, empty = "Nothing here yet.", onRowCli
             ))}
           </tbody>
         </table>
-        {!rows.length && <EmptyState text={empty} />}
       </div>
+      {!rows.length && <EmptyState text={empty} />}
       {pages > 1 && (
-        <div className="flex items-center justify-between border-t border-theme-border px-4 py-2.5 text-sm text-theme-ink-muted">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-theme-border px-4 py-2.5 text-sm text-theme-ink-muted">
           <span>
             {page * pageSize + 1}–{Math.min(sorted.length, (page + 1) * pageSize)} of {sorted.length}
           </span>
@@ -370,11 +457,17 @@ export function ProgressBar({ value, max = 100, tone = "bg-theme-sparkle", class
 
 export function Toggle({ checked, onChange, label }) {
   return (
-    <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-theme-ink">
-      <span className={cx("relative h-5 w-9 rounded-full transition", checked ? "bg-theme-primary" : "bg-gray-300")} onClick={() => onChange(!checked)}>
-        <span className={cx("absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition", checked ? "left-[18px]" : "left-0.5")} />
-      </span>
-      {label}
+    <label className="inline-flex cursor-pointer items-start gap-2.5 text-sm font-semibold text-theme-ink">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={Boolean(checked)}
+        onClick={() => onChange(!checked)}
+        className={cx("relative mt-0.5 h-5 w-9 shrink-0 rounded-full transition", checked ? "bg-theme-primary" : "bg-gray-300")}
+      >
+        <span className={cx("absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all", checked ? "left-[18px]" : "left-0.5")} />
+      </button>
+      <span className="leading-snug">{label}</span>
     </label>
   );
 }
@@ -382,10 +475,10 @@ export function Toggle({ checked, onChange, label }) {
 export function Toasts() {
   const { toasts } = useLeader();
   return (
-    <div className="pointer-events-none fixed bottom-5 right-5 z-[60] flex flex-col gap-2">
+    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[60] flex flex-col items-stretch gap-2 sm:inset-x-auto sm:bottom-5 sm:right-5 sm:items-end">
       {toasts.map((t) => (
-        <div key={t.id} className={cx("pointer-events-auto flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-white shadow-xl", t.tone === "error" ? "bg-red-600" : t.tone === "info" ? "bg-theme-ink" : "bg-theme-primary")}>
-          {t.tone === "error" ? <AlertTriangle size={16} /> : <Check size={16} />}
+        <div key={t.id} className={cx("pointer-events-auto flex items-center gap-2 break-words rounded-xl px-4 py-3 text-sm font-bold text-white shadow-xl sm:max-w-md", t.tone === "error" ? "bg-red-600" : t.tone === "info" ? "bg-theme-ink" : "bg-theme-primary")}>
+          {t.tone === "error" ? <AlertTriangle size={16} className="shrink-0" /> : <Check size={16} className="shrink-0" />}
           {t.message}
         </div>
       ))}
@@ -398,12 +491,17 @@ export function RowMenu({ items }) {
   useEffect(() => {
     if (!open) return undefined;
     const close = () => setOpen(false);
+    const onKey = (e) => e.key === "Escape" && close();
     document.addEventListener("click", close);
-    return () => document.removeEventListener("click", close);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", close);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [open]);
   return (
     <div className="relative inline-block" onClick={(e) => e.stopPropagation()}>
-      <button type="button" aria-label="More actions" className="flex h-8 w-8 items-center justify-center rounded-lg text-theme-ink-muted hover:bg-theme-surface-alt" onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}>
+      <button type="button" aria-label="More actions" aria-expanded={open} className="flex h-9 w-9 items-center justify-center rounded-lg text-theme-ink-muted hover:bg-theme-surface-alt" onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}>
         <span className="text-lg leading-none">⋮</span>
       </button>
       {open && (
@@ -412,7 +510,7 @@ export function RowMenu({ items }) {
             <button
               key={it.label}
               type="button"
-              className={cx("flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-semibold hover:bg-theme-surface-alt", it.danger ? "text-red-600" : "text-theme-ink")}
+              className={cx("flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm font-semibold hover:bg-theme-surface-alt sm:py-2", it.danger ? "text-red-600" : "text-theme-ink")}
               onClick={() => { setOpen(false); it.onClick(); }}
             >
               {it.icon && <it.icon size={15} />}

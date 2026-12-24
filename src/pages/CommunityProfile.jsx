@@ -64,7 +64,7 @@ function DetailsForm() {
 
   return (
     <div className="grid gap-4 xl:grid-cols-[1fr_360px]">
-      <Card className="space-y-4 p-5">
+      <Card className="min-w-0 space-y-4 p-4 sm:p-5">
         <ApprovalNote />
         <OpenRequestBanner request={open} />
         <div className="grid gap-4 sm:grid-cols-2">
@@ -89,7 +89,7 @@ function DetailsForm() {
           </Field>
         </div>
         {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{error}</p>}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 [&>button]:flex-1 sm:[&>button]:flex-none">
           <Button icon={Send} onClick={submit} disabled={busy}>{busy ? "Sending…" : open ? "Update request" : "Send for approval"}</Button>
           <Button tone="ghost" onClick={() => setForm(current)} disabled={!changed.length}>Undo my changes</Button>
           {changed.length > 0 && <span className="text-sm text-theme-ink-muted">{changed.length} field{changed.length > 1 ? "s" : ""} changed</span>}
@@ -100,12 +100,12 @@ function DetailsForm() {
         <div className="flex items-center gap-2 border-b border-theme-border px-4 py-3 text-sm font-extrabold"><Eye size={16} className="text-theme-primary" /> Preview of the website card</div>
         <div className="bg-gradient-to-br from-theme-primary-deep to-theme-primary p-5 text-white">
           <Badge tone="green">{form.category}</Badge>
-          <h3 className="mt-2 text-xl font-extrabold">{form.title || "Community name"}</h3>
-          <p className="mt-1 text-sm text-white/80">{form.description}</p>
+          <h3 className="mt-2 break-words text-xl font-extrabold">{form.title || "Community name"}</h3>
+          <p className="mt-1 break-words text-sm text-white/80">{form.description}</p>
           <p className="mt-3 flex items-center gap-1.5 text-xs font-bold text-white/80"><UsersRound size={14} /> {fmtNum(community.membersCount)} members</p>
         </div>
         <div className="space-y-2 p-4 text-sm">
-          <p className="text-theme-ink-muted">{form.about}</p>
+          <p className="break-words text-theme-ink-muted">{form.about}</p>
           <div className="flex flex-wrap gap-1.5">
             {form.benefits.filter(Boolean).map((b) => <Badge key={b} tone="teal">{b}</Badge>)}
           </div>
@@ -147,13 +147,13 @@ function RulesForm() {
   };
 
   return (
-    <Card className="max-w-3xl space-y-4 p-5">
+    <Card className="max-w-3xl space-y-4 p-4 sm:p-5">
       <ApprovalNote>Members see these rules on the community page. New rules apply once the admin approves them.</ApprovalNote>
       <OpenRequestBanner request={open} />
       <ListEditor items={rules} onChange={setRules} numbered max={12} placeholder="Add a rule, e.g. No medical diagnosis in posts" />
       <Field label="Note for the admin (optional)"><input className="input" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
       {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{error}</p>}
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3 [&>button]:flex-1 sm:[&>button]:flex-none">
         <Button icon={Send} onClick={submit} disabled={busy}>{busy ? "Sending…" : open ? "Update request" : "Send for approval"}</Button>
         <Button tone="ghost" onClick={() => setRules(community.rules)}>Reset to live rules</Button>
       </div>

@@ -35,8 +35,8 @@ export function ApiErrorBanner() {
   if (!apiState.error) return null;
   return (
     <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-      <WifiOff size={18} />
-      <span className="flex-1">{apiState.error} Live content and approval status can't be shown right now.</span>
+      <WifiOff size={18} className="shrink-0" />
+      <span className="min-w-[200px] flex-1">{apiState.error} Live content and approval status can't be shown right now.</span>
       <Button size="sm" tone="danger-outline" onClick={refresh}>Try again</Button>
     </div>
   );
@@ -51,8 +51,8 @@ export function OpenRequestBanner({ request, onEdit }) {
   return (
     <div className={cx("rounded-2xl border px-4 py-3 text-sm", changes ? "border-violet-200 bg-violet-50 text-violet-900" : "border-theme-accent-border bg-theme-accent-soft/60 text-theme-ink")}>
       <div className="flex flex-wrap items-center gap-2">
-        {changes ? <AlertTriangle size={17} className="text-violet-600" /> : <Clock size={17} className="text-theme-accent" />}
-        <b className="flex-1">
+        {changes ? <AlertTriangle size={17} className="shrink-0 text-violet-600" /> : <Clock size={17} className="shrink-0 text-theme-accent" />}
+        <b className="min-w-[180px] flex-1">
           {changes ? "The admin asked for changes" : "A change is waiting for admin approval"} · sent {timeAgo(request.createdAt)}
         </b>
         {onEdit && <Button size="sm" tone="outline" onClick={() => onEdit(request)}>{changes ? "Fix and send again" : "Edit request"}</Button>}
@@ -98,7 +98,29 @@ export function ChangeDiff({ request }) {
     return <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">Remove “{before.title || request.summary}” from the website.</p>;
   }
   return (
-    <div className="overflow-hidden rounded-xl border border-theme-border">
+    <>
+    {/* Phones: one block per field */}
+    <div className="divide-y divide-theme-border overflow-hidden rounded-xl border border-theme-border sm:hidden">
+      {keys.map((k) => {
+        const changed = JSON.stringify(before[k]) !== JSON.stringify(after[k]);
+        return (
+          <div key={k} className="space-y-1.5 px-3 py-2.5 text-sm">
+            <div className="text-xs font-bold uppercase tracking-wide text-theme-ink-muted">{FIELD_LABEL[k] || k}</div>
+            {request.before && (
+              <div className="rounded-lg bg-theme-surface-alt/60 px-2.5 py-1.5">
+                <span className="block text-[11px] font-bold text-theme-ink-muted">Now on the website</span>
+                {show(before[k])}
+              </div>
+            )}
+            <div className={cx("rounded-lg px-2.5 py-1.5", request.before && changed ? "bg-theme-sparkle-soft/70 font-semibold" : request.before && "bg-theme-surface-alt/30")}>
+              {request.before && <span className="block text-[11px] font-bold text-theme-ink-muted">Proposed</span>}
+              {show(after[k])}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+    <div className="hidden overflow-hidden rounded-xl border border-theme-border sm:block">
       <table className="w-full text-sm">
         <thead className="bg-theme-surface-alt/60">
           <tr>
@@ -121,6 +143,7 @@ export function ChangeDiff({ request }) {
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 
@@ -130,7 +153,7 @@ export function RequestTimeline({ request }) {
       {request.history.map((h, i) => (
         <li key={i} className="flex gap-2">
           <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-theme-primary" />
-          <span>
+          <span className="min-w-0 break-words">
             <b>{REQUEST_STATUS[h.status]?.label || h.status}</b> · {h.by} · <span className="text-theme-ink-muted">{fmtDate(h.at, true)}</span>
             {h.note && <span className="block text-theme-ink-muted">“{h.note}”</span>}
           </span>

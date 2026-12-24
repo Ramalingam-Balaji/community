@@ -130,17 +130,17 @@ export default function Members() {
         </>}
       />
       <ApiErrorBanner />
-      <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:mb-5 xl:grid-cols-4">
         <StatCard icon={Users} value={members.length} label="Members in this list" tone="green" />
         <StatCard icon={ShieldCheck} value={members.filter((m) => m.role === "moderator").length} label="Moderators" tone="blue" />
         <StatCard icon={VolumeX} value={members.filter((m) => m.status === "muted").length} label="Muted" tone="orange" />
         <StatCard icon={Users} value={newThisMonth} label="Joined in the last 30 days" tone="teal" />
       </div>
       <Card>
-        <div className="flex flex-wrap gap-3 p-4">
-          <SearchInput value={q} onChange={setQ} placeholder="Search by name or city" className="min-w-[220px] flex-1" />
-          <Select value={role} onChange={setRole} options={[["all", "All roles"], ["moderator", "Moderators"], ["member", "Members"], ["leader", "Leader"]]} className="w-44" />
-          <Select value={status} onChange={setStatus} options={[["all", "All statuses"], ["active", "Active"], ["muted", "Muted"]]} className="w-44" />
+        <div className="flex flex-wrap gap-2 p-3 sm:gap-3 sm:p-4">
+          <SearchInput value={q} onChange={setQ} placeholder="Search by name or city" className="w-full sm:w-auto sm:min-w-[220px] sm:flex-1" />
+          <Select value={role} onChange={setRole} aria-label="Filter by role" options={[["all", "All roles"], ["moderator", "Moderators"], ["member", "Members"], ["leader", "Leader"]]} className="min-w-0 flex-1 sm:w-44 sm:flex-none" />
+          <Select value={status} onChange={setStatus} aria-label="Filter by status" options={[["all", "All statuses"], ["active", "Active"], ["muted", "Muted"]]} className="min-w-0 flex-1 sm:w-44 sm:flex-none" />
         </div>
         <DataTable columns={columns} rows={rows} empty="No members match." />
       </Card>

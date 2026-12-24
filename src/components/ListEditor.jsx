@@ -24,7 +24,7 @@ export default function ListEditor({ items, onChange, max = 12, maxLength = 200,
             {numbered && <span className="mt-2 w-6 shrink-0 text-right text-sm font-extrabold text-theme-primary">{i + 1}.</span>}
             <textarea
               rows={1}
-              className="input min-h-[40px] flex-1 resize-y"
+              className="input min-h-[40px] min-w-0 flex-1 resize-y"
               value={item}
               maxLength={maxLength}
               onChange={(e) => onChange(items.map((x, j) => (j === i ? e.target.value : x)))}
@@ -38,7 +38,7 @@ export default function ListEditor({ items, onChange, max = 12, maxLength = 200,
       {items.length < max ? (
         <div className="mt-2 flex gap-2">
           <input
-            className="input flex-1"
+            className="input min-w-0 flex-1"
             value={draft}
             maxLength={maxLength}
             placeholder={placeholder}
@@ -50,7 +50,7 @@ export default function ListEditor({ items, onChange, max = 12, maxLength = 200,
               }
             }}
           />
-          <Button tone="outline" icon={Plus} onClick={add} disabled={!draft.trim()}>Add</Button>
+          <Button tone="outline" icon={Plus} className="shrink-0" onClick={add} disabled={!draft.trim()}>Add</Button>
         </div>
       ) : (
         <p className="mt-2 text-xs text-theme-ink-muted">Up to {max} items.</p>

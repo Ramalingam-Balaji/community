@@ -40,8 +40,8 @@ export default function Login() {
   };
 
   return (
-    <div className="flex min-h-full items-center justify-center bg-gradient-to-br from-theme-primary-deep via-theme-primary to-theme-primary-bright p-4">
-      <div className="grid w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl md:grid-cols-2">
+    <div className="flex min-h-full items-center justify-center bg-gradient-to-br from-theme-primary-deep via-theme-primary to-theme-primary-bright p-3 sm:p-4">
+      <div className="grid w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl md:max-w-4xl md:grid-cols-2">
         <div className="hidden flex-col justify-between bg-theme-primary-deep p-8 text-white md:flex">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-theme-sparkle px-3 py-1 text-xs font-extrabold"><ShieldCheck size={14} /> Protein Club</span>
@@ -56,9 +56,9 @@ export default function Login() {
           <p className="text-xs text-white/60">Not a leader yet? <a className="font-bold text-white underline" href={`${WEBSITE_URL}/protein-club/leader-application`}>Apply on the website</a></p>
         </div>
 
-        <div className="p-8">
-          <img src={logo} alt="EatProtein" className="h-10" />
-          <h1 className="mt-5 text-2xl font-extrabold">Community Leader sign in</h1>
+        <div className="p-5 sm:p-8">
+          <img src={logo} alt="EatProtein" className="h-9 sm:h-10" />
+          <h1 className="mt-5 text-xl font-extrabold sm:text-2xl">Community Leader sign in</h1>
           <p className="mt-1 text-sm text-theme-ink-muted">Use the mobile number on your leader profile.</p>
 
           {step === "phone" ? (
@@ -68,7 +68,7 @@ export default function Login() {
                 <span className="flex items-center gap-1 rounded-l-lg border border-r-0 border-theme-border bg-theme-surface-alt px-3 text-sm font-bold">+91</span>
                 <label className="relative block flex-1">
                   <Phone size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-theme-ink-muted" />
-                  <input className="input rounded-l-none pl-9" inputMode="numeric" maxLength={10} autoComplete="tel-national" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} placeholder="10-digit mobile" />
+                  <input className="input rounded-l-none pl-9" type="tel" inputMode="numeric" aria-label="Mobile number" maxLength={10} autoComplete="tel-national" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} placeholder="10-digit mobile" />
                 </label>
               </div>
               {error && <p className="mt-2 text-sm font-semibold text-red-600">{error}</p>}
@@ -80,7 +80,7 @@ export default function Login() {
               <p className="text-sm">Code sent to <b>+91 {phone}</b></p>
               <label className="relative mt-3 block">
                 <KeyRound size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-theme-ink-muted" />
-                <input className="input pl-9 tracking-[0.4em]" inputMode="numeric" maxLength={6} autoComplete="one-time-code" autoFocus value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} placeholder="••••••" />
+                <input className="input pl-9 tracking-[0.4em]" inputMode="numeric" aria-label="6-digit code" maxLength={6} autoComplete="one-time-code" autoFocus value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} placeholder="••••••" />
               </label>
               {error && <p className="mt-2 text-sm font-semibold text-red-600">{error}</p>}
               <Button type="submit" size="lg" icon={ShieldCheck} className="mt-5 w-full">Verify &amp; sign in</Button>
@@ -92,17 +92,21 @@ export default function Login() {
             <p className="mb-2 text-xs font-bold text-theme-ink-muted">Demo leaders (tap to fill the number)</p>
             <div className="space-y-1.5">
               {LEADERS.map((l) => (
-                <button key={l.id} type="button" onClick={() => { setPhone(l.phone); setStep("phone"); setError(""); }} className="flex w-full items-center gap-2.5 rounded-xl bg-white px-3 py-2 text-left text-sm hover:ring-1 hover:ring-theme-primary/40">
+                <button key={l.id} type="button" onClick={() => { setPhone(l.phone); setStep("phone"); setError(""); }} className="flex w-full items-center gap-2.5 rounded-xl bg-white px-3 py-2.5 text-left text-sm hover:ring-1 hover:ring-theme-primary/40">
                   <Avatar name={l.name} avatar={l.avatar} size={30} />
                   <span className="min-w-0 flex-1">
                     <b className="block truncate">{l.name}</b>
                     <span className="block truncate text-xs text-theme-ink-muted">{l.communityIds.map((id) => BASE_COMMUNITIES[id].shortTitle).join(", ")}</span>
                   </span>
-                  <span className="text-xs text-theme-ink-muted">{l.phone}</span>
+                  <span className="shrink-0 text-xs text-theme-ink-muted">{l.phone}</span>
                 </button>
               ))}
             </div>
           </div>
+
+          <p className="mt-5 text-center text-xs text-theme-ink-muted md:hidden">
+            Not a leader yet? <a className="font-bold text-theme-primary underline" href={`${WEBSITE_URL}/protein-club/leader-application`}>Apply on the website</a>
+          </p>
         </div>
       </div>
     </div>

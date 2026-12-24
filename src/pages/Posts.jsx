@@ -68,6 +68,7 @@ function PostEditor({ open, onClose, post, request }) {
       <div className="space-y-4">
         <ApprovalNote />
         {request?.adminNote && <p className="rounded-xl bg-violet-50 px-3 py-2 text-sm text-violet-900">Admin: “{request.adminNote}”</p>}
+        {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{error}</p>}
         <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
           <Field label="Title (optional)"><input className="input" maxLength={100} value={form.title} onChange={set("title")} placeholder="e.g. This week's protein tip" /></Field>
           <Field label="Category"><Select value={form.category} onChange={set("category")} options={POST_CATEGORIES} /></Field>
@@ -75,7 +76,7 @@ function PostEditor({ open, onClose, post, request }) {
         <Field label="Post" hint={`${form.text.length}/2000`}><textarea rows={6} className="input" maxLength={2000} value={form.text} onChange={set("text")} placeholder="Share a tip, an update or a question for your members…" /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Tags" hint="Comma separated, up to 6."><input className="input" value={form.tags} onChange={set("tags")} placeholder="Protein, Breakfast" /></Field>
-          <Field label="Image link (optional)"><input className="input" value={form.imageUrl} onChange={set("imageUrl")} placeholder="https://…" /></Field>
+          <Field label="Image link (optional)"><input className="input" type="url" inputMode="url" value={form.imageUrl} onChange={set("imageUrl")} placeholder="https://…" /></Field>
         </div>
         <Toggle checked={form.isPinned} onChange={(v) => setForm((f) => ({ ...f, isPinned: v }))} label="Pin to the top of the community feed" />
       </div>
@@ -92,10 +93,10 @@ function PostCard({ post, children }) {
         <span className="flex-1" />
         {children}
       </div>
-      {post.title && <h3 className="mt-2 font-extrabold">{post.title}</h3>}
-      <p className="mt-1 whitespace-pre-line text-sm text-theme-ink">{post.text}</p>
-      {post.imageUrl && <img src={post.imageUrl} alt="" className="mt-3 max-h-56 rounded-xl object-cover" />}
-      {post.tags?.length > 0 && <p className="mt-2 text-xs font-semibold text-theme-primary">{post.tags.map((t) => `#${t}`).join(" ")}</p>}
+      {post.title && <h3 className="mt-2 break-words font-extrabold">{post.title}</h3>}
+      <p className="mt-1 whitespace-pre-line break-words text-sm text-theme-ink">{post.text}</p>
+      {post.imageUrl && <img src={post.imageUrl} alt="" loading="lazy" className="mt-3 max-h-56 w-full rounded-xl object-cover sm:w-auto" />}
+      {post.tags?.length > 0 && <p className="mt-2 break-words text-xs font-semibold text-theme-primary">{post.tags.map((t) => `#${t}`).join(" ")}</p>}
     </Card>
   );
 }
@@ -180,13 +181,13 @@ function ReportedPosts() {
       {local.reports.map((r) => (
         <Card key={r.id} className="p-4">
           <div className="flex flex-wrap items-center gap-2">
-            <Flag size={16} className="text-red-500" />
+            <Flag size={16} className="shrink-0 text-red-500" />
             <b className="text-sm">{r.reason}</b>
             <Badge tone="red">{r.count} report{r.count > 1 ? "s" : ""}</Badge>
             <span className="flex-1" />
             <StatusBadge status={r.status} />
           </div>
-          <blockquote className="mt-2 rounded-xl border-l-4 border-theme-accent bg-theme-accent-soft/50 px-3 py-2 text-sm">“{r.excerpt}”</blockquote>
+          <blockquote className="mt-2 break-words rounded-xl border-l-4 border-theme-accent bg-theme-accent-soft/50 px-3 py-2 text-sm">“{r.excerpt}”</blockquote>
           <p className="mt-1 text-xs text-theme-ink-muted">By {r.memberName} · {timeAgo(r.createdAt)}</p>
           {r.status === "open" && (
             <div className="mt-3 flex flex-wrap gap-2">

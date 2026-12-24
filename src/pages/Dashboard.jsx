@@ -48,7 +48,7 @@ export default function Dashboard() {
       <PageHeader title="Welcome back," highlight={`${leader.name.split(" ")[0]}!`} sub={`Here's how ${community.shortTitle} is doing today.`} />
       <ApiErrorBanner />
 
-      <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:mb-5 md:grid-cols-3 xl:grid-cols-5 [&>*:last-child:nth-child(odd)]:col-span-2 md:[&>*:last-child:nth-child(odd)]:col-span-1">
         <StatCard icon={Users} value={fmtNum(stats.members)} label="Members" delta={6} tone="green" onClick={() => navigate("/members")} />
         <StatCard icon={Activity} value={`${stats.activePct}%`} label="Active this week" tone="blue" />
         <StatCard icon={Target} value={`${stats.avgGoal}%`} label="Avg. days protein goal hit" tone="orange" />
@@ -56,13 +56,15 @@ export default function Dashboard() {
         <StatCard icon={ClipboardCheck} value={stats.waiting} label="Waiting for admin approval" tone="purple" onClick={() => navigate("/requests")} />
       </div>
 
+      {/* On phones and tablets, put the to-do list first: it is what needs action. */}
+
       <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
-        <div className="space-y-4">
+        <div className="order-2 min-w-0 space-y-4 xl:order-1">
           <Card>
             <CardHeader icon={Users} title="Member growth" sub="Members and posts, last 6 months" />
-            <div className="h-[260px] px-2 pb-3">
+            <div className="h-[220px] px-1 pb-3 sm:h-[260px] sm:px-2">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={local.growth} margin={{ left: 8, right: 16, top: 8 }}>
+                <AreaChart data={local.growth} margin={{ left: 0, right: 12, top: 8 }}>
                   <defs>
                     <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="#006B63" stopOpacity={0.28} />
@@ -71,7 +73,7 @@ export default function Dashboard() {
                   </defs>
                   <CartesianGrid stroke="#e2e8e6" vertical={false} />
                   <XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={12} />
-                  <YAxis tickLine={false} axisLine={false} fontSize={12} width={48} tickFormatter={fmtNum} />
+                  <YAxis tickLine={false} axisLine={false} fontSize={12} width={42} tickFormatter={fmtNum} />
                   <Tooltip formatter={(v, n) => [fmtNum(v), n === "members" ? "Members" : "Posts"]} contentStyle={{ borderRadius: 12, border: "1px solid #e2e8e6" }} />
                   <Area type="monotone" dataKey="members" stroke="#006B63" strokeWidth={2.5} fill="url(#g1)" isAnimationActive={false} />
                   <Area type="monotone" dataKey="posts" stroke="#FF6A00" strokeWidth={2} fill="transparent" isAnimationActive={false} />
@@ -83,7 +85,7 @@ export default function Dashboard() {
           <Card>
             <CardHeader icon={ClipboardCheck} title="Your latest requests" sub="Public changes need admin approval" action={<button type="button" className="text-sm font-bold text-theme-primary" onClick={() => navigate("/requests")}>View all</button>} />
             {requests.length ? (
-              <ul className="divide-y divide-theme-border px-5 pb-3">
+              <ul className="divide-y divide-theme-border px-4 pb-3 sm:px-5">
                 {requests.slice(0, 5).map((r) => (
                   <li key={r.id} className="flex flex-wrap items-center gap-3 py-2.5">
                     <span className="min-w-0 flex-1">
@@ -100,14 +102,14 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        <div className="space-y-4">
+        <div className="order-1 grid gap-4 md:grid-cols-2 xl:order-2 xl:block xl:space-y-4">
           <Card className="p-4">
             <h3 className="mb-3 font-extrabold">To do</h3>
             <div className="space-y-2">
               {todo.map(({ label, count, icon: Icon, to, tone }) => (
                 <button key={label} type="button" onClick={() => navigate(to)} className={cx("flex w-full items-center gap-3 rounded-xl border p-3 text-left transition hover:shadow-card", tone)}>
-                  <Icon size={20} />
-                  <span className="flex-1 text-sm font-bold">{label}</span>
+                  <Icon size={20} className="shrink-0" />
+                  <span className="min-w-0 flex-1 text-sm font-bold">{label}</span>
                   <span className="text-xl font-extrabold">{count}</span>
                 </button>
               ))}
@@ -118,7 +120,7 @@ export default function Dashboard() {
             <h3 className="mb-3 font-extrabold">Quick actions</h3>
             <div className="grid grid-cols-2 gap-2">
               {quick.map(({ label, icon: Icon, to }) => (
-                <button key={label} type="button" onClick={() => navigate(to)} className="flex flex-col items-center gap-1.5 rounded-xl border border-theme-border p-3 text-sm font-bold text-theme-ink transition hover:border-theme-primary hover:text-theme-primary">
+                <button key={label} type="button" onClick={() => navigate(to)} className="flex flex-col items-center gap-1.5 rounded-xl border border-theme-border p-3 text-center text-sm font-bold active:scale-[0.98] text-theme-ink transition hover:border-theme-primary hover:text-theme-primary">
                   <Icon size={20} className="text-theme-primary" />
                   {label}
                 </button>
@@ -126,7 +128,7 @@ export default function Dashboard() {
             </div>
           </Card>
 
-          <Card className="p-4">
+          <Card className="p-4 md:col-span-2 xl:col-span-1">
             <h3 className="mb-2 flex items-center gap-2 font-extrabold"><UserCheck size={18} className="text-theme-primary" /> Recent activity</h3>
             <ul className="divide-y divide-theme-border">
               {local.activity.slice(0, 6).map((a) => (

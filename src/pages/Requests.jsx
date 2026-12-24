@@ -17,7 +17,7 @@ function RequestDetail({ request, onClose }) {
     <Modal open onClose={onClose} size="lg" title={request.summary} sub={`${TYPE_LABEL[request.type]} · ${ACTION_LABEL[request.action]} · sent ${fmtDate(request.createdAt, true)}`}
       footer={<>
         {open && <Button tone="ghost" icon={Undo2} onClick={async () => { await withdrawRequest(request.id); onClose(); }}>Withdraw</Button>}
-        <span className="flex-1" />
+        <span className="hidden flex-1 sm:block" />
         {request.status === "changes_requested" && <Button icon={ArrowRight} onClick={() => navigate(FIX_ROUTE[request.type])}>Go and fix it</Button>}
         <Button tone="outline" onClick={onClose}>Close</Button>
       </>}>
@@ -54,22 +54,22 @@ export default function Requests() {
     { key: "action", label: "Kind", render: (r) => <Badge tone="gray">{ACTION_LABEL[r.action]}</Badge> },
     { key: "createdAt", label: "Sent", sortable: true, render: (r) => timeAgo(r.createdAt) },
     { key: "status", label: "Status", render: (r) => <RequestStatusBadge status={r.status} /> },
-    { key: "adminNote", label: "Admin's note", render: (r) => <span className="line-clamp-2 max-w-[260px] text-sm text-theme-ink-muted">{r.adminNote || "—"}</span> },
+    { key: "adminNote", label: "Admin's note", wide: true, render: (r) => <span className="line-clamp-2 max-w-[260px] text-sm text-theme-ink-muted">{r.adminNote || "—"}</span> },
   ];
 
   return (
     <>
       <PageHeader title="Approval" highlight="Requests" sub="Every public change you send, and what the admin decided." actions={<Button tone="outline" icon={RefreshCw} onClick={refresh} disabled={apiState.loading}>Refresh</Button>} />
       <ApiErrorBanner />
-      <Card className="mb-4 flex flex-wrap items-center gap-4 p-4 text-sm">
-        <ClipboardCheck size={22} className="text-theme-primary" />
-        <span className="flex-1">You send a change → the EatProtein admin checks it → once approved it shows on the website. If the admin asks for changes, fix it and send it again.</span>
+      <Card className="mb-4 flex items-start gap-3 p-4 text-sm sm:items-center sm:gap-4">
+        <ClipboardCheck size={22} className="shrink-0 text-theme-primary" />
+        <span className="min-w-0 flex-1">You send a change → the EatProtein admin checks it → once approved it shows on the website. If the admin asks for changes, fix it and send it again.</span>
       </Card>
       <Tabs className="mb-4" value={tab} onChange={setTab} tabs={[["all", "All", requests.length], ...Object.keys(REQUEST_STATUS).map((s) => [s, REQUEST_STATUS[s].label, count(s)])]} />
       <Card>
-        <div className="flex flex-wrap gap-3 p-4">
-          <SearchInput value={q} onChange={setQ} placeholder="Search requests" className="min-w-[220px] flex-1" />
-          <Select value={type} onChange={setType} options={[["all", "All kinds"], ...Object.entries(TYPE_LABEL)]} className="w-48" />
+        <div className="flex flex-wrap gap-2 p-3 sm:gap-3 sm:p-4">
+          <SearchInput value={q} onChange={setQ} placeholder="Search requests" className="w-full sm:w-auto sm:min-w-[220px] sm:flex-1" />
+          <Select value={type} onChange={setType} aria-label="Filter by kind" options={[["all", "All kinds"], ...Object.entries(TYPE_LABEL)]} className="w-full sm:w-48" />
         </div>
         <DataTable columns={columns} rows={rows} empty="No requests here." onRowClick={(r) => setOpenId(r.id)} />
       </Card>

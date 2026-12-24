@@ -66,7 +66,7 @@ function EventEditor({ open, onClose, eventItem, request }) {
           <Field label="Event title"><input className="input" maxLength={100} value={form.title} onChange={set("title")} /></Field>
           <Field label="Type"><Select value={form.type} onChange={set("type")} options={EVENT_TYPES} /></Field>
         </div>
-        <div className="grid gap-4 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <Field label="Date"><input type="date" className="input" min={inDays(0)} value={form.date} onChange={set("date")} /></Field>
           <Field label="Starts"><input type="time" className="input" value={form.startTime} onChange={set("startTime")} /></Field>
           <Field label="Ends"><input type="time" className="input" value={form.endTime} onChange={set("endTime")} /></Field>
@@ -75,7 +75,7 @@ function EventEditor({ open, onClose, eventItem, request }) {
         <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
           <Field label="Where"><Select value={form.mode} onChange={set("mode")} options={[["online", "Online"], ["offline", "In person"]]} /></Field>
           {form.mode === "online" ? (
-            <Field label="Joining link" hint="Members see it after they register."><input className="input" value={form.link} onChange={set("link")} placeholder="https://meet.google.com/…" /></Field>
+            <Field label="Joining link" hint="Members see it after they register."><input className="input" type="url" inputMode="url" value={form.link} onChange={set("link")} placeholder="https://meet.google.com/…" /></Field>
           ) : (
             <Field label="Venue address"><input className="input" maxLength={160} value={form.location} onChange={set("location")} placeholder="e.g. RK Beach, near Kali Temple, Visakhapatnam" /></Field>
           )}
@@ -91,20 +91,20 @@ function EventCard({ e, badge, children }) {
   return (
     <Card className="flex flex-col p-4">
       <div className="flex items-start gap-3">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-theme-surface-alt text-center leading-tight text-theme-primary">
+        <span className="grid h-12 w-12 shrink-0 place-items-center sm:h-14 sm:w-14 rounded-xl bg-theme-surface-alt text-center leading-tight text-theme-primary">
           <span><b className="block text-lg">{new Date(e.date).getDate()}</b><span className="text-[11px] font-bold uppercase">{new Date(e.date).toLocaleString("en-IN", { month: "short" })}</span></span>
         </span>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2"><h3 className="font-extrabold">{e.title}</h3>{badge}</div>
+          <div className="flex flex-wrap items-center gap-2"><h3 className="break-words font-extrabold">{e.title}</h3>{badge}<Badge tone="teal" className="sm:hidden">{e.type}</Badge></div>
           <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-theme-ink-muted">
             <span className="inline-flex items-center gap-1"><Clock3 size={13} />{time12(e.startTime)} – {time12(e.endTime)} IST</span>
-            <span className="inline-flex items-center gap-1">{e.mode === "online" ? <Link2 size={13} /> : <MapPin size={13} />}{e.mode === "online" ? "Online" : e.location}</span>
+            <span className="inline-flex min-w-0 items-center gap-1">{e.mode === "online" ? <Link2 size={13} className="shrink-0" /> : <MapPin size={13} className="shrink-0" />}<span className="min-w-0 break-words">{e.mode === "online" ? "Online" : e.location}</span></span>
             <span className="inline-flex items-center gap-1"><Users size={13} />{e.capacity} seats</span>
           </p>
         </div>
-        <Badge tone="teal">{e.type}</Badge>
+        <Badge tone="teal" className="hidden sm:inline-flex">{e.type}</Badge>
       </div>
-      <p className="mt-2 text-sm">{e.description}</p>
+      <p className="mt-2 break-words text-sm">{e.description}</p>
       <p className="mt-1 text-xs text-theme-ink-muted">Host: {e.hostName}</p>
       {children && <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">{children}</div>}
     </Card>

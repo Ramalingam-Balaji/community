@@ -19,11 +19,11 @@ export default function Settings() {
       <div className="grid max-w-5xl gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader icon={UserRound} title="Your leader profile" sub="To change these, contact the EatProtein team." />
-          <div className="space-y-3 px-5 pb-5">
+          <div className="space-y-3 px-4 pb-5 sm:px-5">
             <div className="flex items-center gap-3">
               <Avatar name={leader.name} avatar={leader.avatar} size={56} />
-              <div>
-                <b className="block text-lg">{leader.name}</b>
+              <div className="min-w-0">
+                <b className="block break-words text-lg">{leader.name}</b>
                 <span className="flex items-center gap-1 text-sm text-theme-ink-muted"><ShieldCheck size={14} className="text-theme-primary" />{leader.title}</span>
               </div>
             </div>
@@ -33,7 +33,7 @@ export default function Settings() {
         </Card>
         <Card>
           <CardHeader icon={BellRing} title="Notifications" />
-          <div className="space-y-3 px-5 pb-5">
+          <div className="space-y-4 px-4 pb-5 sm:space-y-3 sm:px-5">
             {toggles.map(([key, label]) => (
               <div key={key}><Toggle checked={Boolean(settings[key])} onChange={(v) => { setSettings({ [key]: v }); toast("Saved"); }} label={label} /></div>
             ))}
@@ -41,7 +41,7 @@ export default function Settings() {
         </Card>
         <Card className="lg:col-span-2">
           <CardHeader icon={ShieldCheck} title="What needs admin approval" />
-          <div className="grid gap-4 px-5 pb-5 text-sm sm:grid-cols-2">
+          <div className="grid gap-4 px-4 pb-5 text-sm sm:grid-cols-2 sm:px-5">
             <div>
               <b className="text-theme-primary">Sent to the admin first</b>
               <ul className="mt-1 list-disc space-y-1 pl-5 text-theme-ink-muted">
@@ -63,10 +63,10 @@ export default function Settings() {
             </div>
           </div>
         </Card>
-        <Card className="border-red-200 p-5 lg:col-span-2">
+        <Card className="border-red-200 p-4 sm:p-5 lg:col-span-2">
           <h3 className="font-extrabold">Demo data</h3>
           <p className="mt-1 text-sm text-theme-ink-muted">Resets members, proofs and reports in this browser. Requests already sent to the admin are not affected.</p>
-          <Button className="mt-3" tone="danger-outline" icon={RotateCcw} onClick={() => setConfirm(true)}>Reset demo data</Button>
+          <Button className="mt-3 w-full sm:w-auto" tone="danger-outline" icon={RotateCcw} onClick={() => setConfirm(true)}>Reset demo data</Button>
         </Card>
       </div>
       <ConfirmDialog open={confirm} title="Reset demo data?" message="Members, proofs and reports go back to the sample data." confirmLabel="Reset" onClose={() => setConfirm(false)} onConfirm={() => { resetDemo(); setConfirm(false); toast("Demo data reset"); }} />

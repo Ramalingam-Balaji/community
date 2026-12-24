@@ -63,12 +63,13 @@ function ChallengeEditor({ open, onClose, challenge, request }) {
       <div className="space-y-4">
         <ApprovalNote>The challenge appears on the website, and members can join it, once the admin approves it. Coins are paid by EatProtein.</ApprovalNote>
         {request?.adminNote && <p className="rounded-xl bg-violet-50 px-3 py-2 text-sm text-violet-900">Admin: “{request.adminNote}”</p>}
+        {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{error}</p>}
         <Field label="Challenge name"><input className="input" maxLength={80} value={form.title} onChange={set("title")} placeholder="e.g. 14-Day Paneer Power" /></Field>
         <Field label="What members do" hint={`${form.subtitle.length}/200`}><textarea rows={2} className="input" maxLength={200} value={form.subtitle} onChange={set("subtitle")} /></Field>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           <Field label="Length"><Select value={String(form.durationDays)} onChange={set("durationDays")} options={[["7", "7 days"], ["14", "14 days"], ["21", "21 days"], ["30", "30 days"]]} /></Field>
           <Field label="Starts on"><input type="date" className="input" min={challenge ? undefined : tomorrow()} value={form.startDate} onChange={set("startDate")} /></Field>
-          <Field label="Goal"><Select value={form.goal} onChange={set("goal")} options={GOALS} /></Field>
+          <Field label="Goal" className="col-span-2 sm:col-span-1"><Select value={form.goal} onChange={set("goal")} options={GOALS} /></Field>
           <Field label="Coins on completion" hint="0–200"><input type="number" min="0" max="200" className="input" value={form.rewardCoins} onChange={set("rewardCoins")} /></Field>
           <Field label="Leaderboard points"><input type="number" min="0" max="500" className="input" value={form.rewardPoints} onChange={set("rewardPoints")} /></Field>
         </div>
@@ -84,9 +85,9 @@ function ChallengeCard({ c, badge, children }) {
   return (
     <Card className="flex flex-col p-4">
       <div className="flex items-start gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-theme-accent-soft text-theme-accent"><Trophy size={22} /></span>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-theme-accent-soft text-theme-accent sm:h-11 sm:w-11"><Trophy size={20} /></span>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2"><h3 className="font-extrabold">{c.title}</h3>{badge}</div>
+          <div className="flex flex-wrap items-center gap-2"><h3 className="break-words font-extrabold">{c.title}</h3>{badge}</div>
           <p className="mt-0.5 text-sm text-theme-ink-muted">{c.subtitle}</p>
         </div>
       </div>
@@ -184,9 +185,9 @@ function Proofs() {
   const columns = [
     { key: "memberName", label: "Member", render: (s) => <UserCell user={{ name: s.memberName }} sub={timeAgo(s.createdAt)} /> },
     { key: "challenge", label: "Challenge", render: (s) => <span className="text-sm"><b className="block">{s.challenge}</b>Day {s.dayNo}</span> },
-    { key: "note", label: "Proof", render: (s) => <span className="flex max-w-[280px] items-start gap-2 text-sm">{s.fileType === "video" ? <Video size={16} className="shrink-0 text-theme-primary" /> : <Camera size={16} className="shrink-0 text-theme-primary" />}{s.note || <i className="text-theme-ink-muted">No note</i>}</span> },
+    { key: "note", label: "Proof", wide: true, render: (s) => <span className="flex max-w-[280px] items-start gap-2 text-sm">{s.fileType === "video" ? <Video size={16} className="shrink-0 text-theme-primary" /> : <Camera size={16} className="shrink-0 text-theme-primary" />}{s.note || <i className="text-theme-ink-muted">No note</i>}</span> },
     { key: "status", label: "Status", render: (s) => <span><StatusBadge status={s.status} />{s.reason && <span className="block text-xs text-theme-ink-muted">{s.reason}</span>}</span> },
-    { key: "a", label: "", className: "text-right", render: (s) => s.status === "pending" && (
+    { key: "a", label: "", className: "text-right", mobileActions: "bottom", render: (s) => s.status === "pending" && (
       <span className="inline-flex gap-1.5">
         <Button size="sm" tone="success" icon={Check} onClick={() => decide(s, "approved")}>Approve</Button>
         <Button size="sm" tone="danger-outline" icon={X} onClick={() => { setRejecting(s); setReason(""); }}>Reject</Button>
@@ -195,9 +196,9 @@ function Proofs() {
   ];
   return (
     <Card>
-      <div className="flex flex-wrap items-center gap-3 p-4">
-        <p className="flex-1 text-sm text-theme-ink-muted">Members send a photo or video for each day. Approving gives them that day's coins right away.</p>
-        <Select value={status} onChange={setStatus} options={[["pending", "To review"], ["approved", "Approved"], ["rejected", "Rejected"], ["all", "All"]]} className="w-40" />
+      <div className="flex flex-wrap items-center gap-3 p-3 sm:p-4">
+        <p className="min-w-[200px] flex-1 text-sm text-theme-ink-muted">Members send a photo or video for each day. Approving gives them that day's coins right away.</p>
+        <Select value={status} onChange={setStatus} aria-label="Filter proofs" options={[["pending", "To review"], ["approved", "Approved"], ["rejected", "Rejected"], ["all", "All"]]} className="w-full sm:w-40" />
       </div>
       <DataTable columns={columns} rows={rows} empty="No proofs here." />
       <Modal open={Boolean(rejecting)} onClose={() => setRejecting(null)} size="sm" title="Reject this proof?"
