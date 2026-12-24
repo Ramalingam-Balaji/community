@@ -41,7 +41,7 @@ export default function Login() {
 
   return (
     <div className="flex min-h-full items-center justify-center bg-gradient-to-br from-theme-primary-deep via-theme-primary to-theme-primary-bright p-3 sm:p-4">
-      <div className="grid w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl md:max-w-4xl md:grid-cols-2">
+      <div className="grid w-full max-w-md grid-cols-1 overflow-hidden rounded-3xl bg-white shadow-2xl md:max-w-4xl md:grid-cols-2">
         <div className="hidden flex-col justify-between bg-theme-primary-deep p-8 text-white md:flex">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-theme-sparkle px-3 py-1 text-xs font-extrabold"><ShieldCheck size={14} /> Protein Club</span>
@@ -97,8 +97,9 @@ export default function Login() {
                   <span className="min-w-0 flex-1">
                     <b className="block truncate">{l.name}</b>
                     <span className="block truncate text-xs text-theme-ink-muted">{l.communityIds.map((id) => BASE_COMMUNITIES[id].shortTitle).join(", ")}</span>
+                    <span className="block text-xs font-semibold text-theme-ink-muted min-[400px]:hidden">{l.phone}</span>
                   </span>
-                  <span className="shrink-0 text-xs text-theme-ink-muted">{l.phone}</span>
+                  <span className="hidden shrink-0 text-xs text-theme-ink-muted min-[400px]:block">{l.phone}</span>
                 </button>
               ))}
             </div>

@@ -69,12 +69,12 @@ function PostEditor({ open, onClose, post, request }) {
         <ApprovalNote />
         {request?.adminNote && <p className="rounded-xl bg-violet-50 px-3 py-2 text-sm text-violet-900">Admin: “{request.adminNote}”</p>}
         {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{error}</p>}
-        <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
           <Field label="Title (optional)"><input className="input" maxLength={100} value={form.title} onChange={set("title")} placeholder="e.g. This week's protein tip" /></Field>
           <Field label="Category"><Select value={form.category} onChange={set("category")} options={POST_CATEGORIES} /></Field>
         </div>
         <Field label="Post" hint={`${form.text.length}/2000`}><textarea rows={6} className="input" maxLength={2000} value={form.text} onChange={set("text")} placeholder="Share a tip, an update or a question for your members…" /></Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Tags" hint="Comma separated, up to 6."><input className="input" value={form.tags} onChange={set("tags")} placeholder="Protein, Breakfast" /></Field>
           <Field label="Image link (optional)"><input className="input" type="url" inputMode="url" value={form.imageUrl} onChange={set("imageUrl")} placeholder="https://…" /></Field>
         </div>

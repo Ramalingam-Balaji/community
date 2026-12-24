@@ -58,7 +58,7 @@ export default function Dashboard() {
 
       {/* On phones and tablets, put the to-do list first: it is what needs action. */}
 
-      <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="order-2 min-w-0 space-y-4 xl:order-1">
           <Card>
             <CardHeader icon={Users} title="Member growth" sub="Members and posts, last 6 months" />
@@ -87,8 +87,8 @@ export default function Dashboard() {
             {requests.length ? (
               <ul className="divide-y divide-theme-border px-4 pb-3 sm:px-5">
                 {requests.slice(0, 5).map((r) => (
-                  <li key={r.id} className="flex flex-wrap items-center gap-3 py-2.5">
-                    <span className="min-w-0 flex-1">
+                  <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2.5">
+                    <span className="min-w-[12rem] flex-1">
                       <b className="block truncate text-sm">{r.summary}</b>
                       <span className="text-xs text-theme-ink-muted">{TYPE_LABEL[r.type]} · {timeAgo(r.updatedAt)}</span>
                     </span>

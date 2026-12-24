@@ -63,11 +63,11 @@ function DetailsForm() {
   };
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[1fr_360px]">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
       <Card className="min-w-0 space-y-4 p-4 sm:p-5">
         <ApprovalNote />
         <OpenRequestBanner request={open} />
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Community name"><input className="input" maxLength={80} value={form.title} onChange={set("title")} /></Field>
           <Field label="Short name" hint="Used on cards and menus."><input className="input" maxLength={40} value={form.shortTitle} onChange={set("shortTitle")} /></Field>
           <Field label="Category"><Select value={form.category} onChange={set("category")} options={CATEGORIES} /></Field>

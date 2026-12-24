@@ -116,7 +116,7 @@ function LiveChallenges({ onEdit }) {
       {waiting.length > 0 && (
         <section>
           <h3 className="mb-2 text-sm font-extrabold text-theme-ink-muted">Waiting for approval</h3>
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {waiting.map((r) => (
               <ChallengeCard key={r.id} c={r.payload} badge={<RequestStatusBadge status={r.status} />}>
                 {r.adminNote && <p className="w-full rounded-lg bg-violet-50 px-3 py-2 text-sm text-violet-900">Admin: “{r.adminNote}”</p>}
@@ -130,7 +130,7 @@ function LiveChallenges({ onEdit }) {
       <section>
         <h3 className="mb-2 text-sm font-extrabold text-theme-ink-muted">Your challenges on the website</h3>
         {live.challenges.length ? (
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {live.challenges.map((c) => {
               const open = openRequestFor("challenge", c.id);
               return (
@@ -151,7 +151,7 @@ function LiveChallenges({ onEdit }) {
       {live.officialChallenges.length > 0 && (
         <section>
           <h3 className="mb-2 text-sm font-extrabold text-theme-ink-muted">EatProtein challenges in your community (run by the admin)</h3>
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {live.officialChallenges.map((c) => <ChallengeCard key={c.id} c={c} badge={<Badge tone="purple">Official</Badge>} />)}
           </div>
         </section>

@@ -62,7 +62,7 @@ function EventEditor({ open, onClose, eventItem, request }) {
         <ApprovalNote>Members can see and register for the event once the admin approves it.</ApprovalNote>
         {request?.adminNote && <p className="rounded-xl bg-violet-50 px-3 py-2 text-sm text-violet-900">Admin: “{request.adminNote}”</p>}
         {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{error}</p>}
-        <div className="grid gap-4 sm:grid-cols-[1fr_180px]">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_180px]">
           <Field label="Event title"><input className="input" maxLength={100} value={form.title} onChange={set("title")} /></Field>
           <Field label="Type"><Select value={form.type} onChange={set("type")} options={EVENT_TYPES} /></Field>
         </div>
@@ -72,7 +72,7 @@ function EventEditor({ open, onClose, eventItem, request }) {
           <Field label="Ends"><input type="time" className="input" value={form.endTime} onChange={set("endTime")} /></Field>
           <Field label="Seats"><input type="number" min="1" max="5000" className="input" value={form.capacity} onChange={set("capacity")} /></Field>
         </div>
-        <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[180px_minmax(0,1fr)]">
           <Field label="Where"><Select value={form.mode} onChange={set("mode")} options={[["online", "Online"], ["offline", "In person"]]} /></Field>
           {form.mode === "online" ? (
             <Field label="Joining link" hint="Members see it after they register."><input className="input" type="url" inputMode="url" value={form.link} onChange={set("link")} placeholder="https://meet.google.com/…" /></Field>
@@ -136,7 +136,7 @@ export default function Events() {
       {waiting.length > 0 && (
         <section className="mb-5">
           <h3 className="mb-2 text-sm font-extrabold text-theme-ink-muted">Waiting for approval</h3>
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {waiting.map((r) => (
               <EventCard key={r.id} e={r.payload} badge={<RequestStatusBadge status={r.status} />}>
                 {r.adminNote && <p className="w-full rounded-lg bg-violet-50 px-3 py-2 text-sm text-violet-900">Admin: “{r.adminNote}”</p>}
@@ -149,7 +149,7 @@ export default function Events() {
       )}
       <h3 className="mb-2 text-sm font-extrabold text-theme-ink-muted">Live on the website</h3>
       {upcoming.length ? (
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {upcoming.map((e) => {
             const open = openRequestFor("event", e.id);
             return (

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Check, ChevronDown, Info, Search, TrendingDown, TrendingUp, X } from "lucide-react";
 import { useLeader } from "../store/LeaderStore";
 
@@ -194,8 +194,19 @@ export function Field({ label, children, hint, className = "" }) {
 }
 
 export function Tabs({ tabs, value, onChange, className = "", size = "md" }) {
+  // On narrow screens the tab bar scrolls sideways: keep the selected tab visible.
+  const barRef = useRef(null);
+  useEffect(() => {
+    const bar = barRef.current;
+    const active = bar?.querySelector('[aria-selected="true"]');
+    if (!active || bar.scrollWidth <= bar.clientWidth) return;
+    const left = active.offsetLeft - bar.offsetLeft;
+    if (left < bar.scrollLeft || left + active.offsetWidth > bar.scrollLeft + bar.clientWidth) {
+      bar.scrollTo({ left: left - 16, behavior: "smooth" });
+    }
+  }, [value]);
   return (
-    <div role="tablist" className={cx("no-scrollbar inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-theme-border bg-white p-1", className)}>
+    <div ref={barRef} role="tablist" className={cx("no-scrollbar inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-theme-border bg-white p-1", className)}>
       {tabs.map((t) => {
         const [v, l, count] = Array.isArray(t) ? t : [t, t];
         const active = v === value;

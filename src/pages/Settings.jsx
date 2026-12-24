@@ -16,7 +16,7 @@ export default function Settings() {
   return (
     <>
       <PageHeader title="Settings" sub="Your leader profile and notifications." />
-      <div className="grid max-w-5xl gap-4 lg:grid-cols-2">
+      <div className="grid max-w-5xl grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader icon={UserRound} title="Your leader profile" sub="To change these, contact the EatProtein team." />
           <div className="space-y-3 px-4 pb-5 sm:px-5">
@@ -41,7 +41,7 @@ export default function Settings() {
         </Card>
         <Card className="lg:col-span-2">
           <CardHeader icon={ShieldCheck} title="What needs admin approval" />
-          <div className="grid gap-4 px-4 pb-5 text-sm sm:grid-cols-2 sm:px-5">
+          <div className="grid grid-cols-1 gap-4 px-4 pb-5 text-sm sm:grid-cols-2 sm:px-5">
             <div>
               <b className="text-theme-primary">Sent to the admin first</b>
               <ul className="mt-1 list-disc space-y-1 pl-5 text-theme-ink-muted">
