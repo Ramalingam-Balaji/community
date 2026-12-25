@@ -12,12 +12,30 @@ green `#7CC242`, Manrope font.
 
 ```bash
 npm install
-npm run dev      # http://localhost:3200  (also serves the demo API at /api)
+npm run dev      # http://localhost:3200
 npm run build    # production build in dist/
-npm run api      # optional: the demo API alone on http://localhost:3300/api
+npm run api      # optional: the shared demo API alone on http://localhost:3300/api
 ```
 
-To see the whole flow, run all three projects:
+## Demo mode (default, no server needed)
+
+With `VITE_COMMUNITY_API_URL` empty or unset, the app runs on its own: the
+Community API runs **in the browser** (`src/api/browserApi.js`), starting from
+`mock-api/seed.json` and saving to localStorage. This is how the static deploy
+(e.g. Vercel) works.
+
+There is no admin panel in this mode, so each waiting request has a
+**"Play the admin"** box (Approval Requests → open a request, or "Review as
+admin" on a waiting item). Approve it, ask for changes or reject it to walk
+through the whole flow. Settings → *Reset demo data* puts everything back.
+
+`vercel.json` sends every page URL to `index.html`, so refreshing `/members`
+and other pages works on Vercel.
+
+## Connected to a server (website + admin panel flow)
+
+Set `VITE_COMMUNITY_API_URL=http://localhost:3200/api` (or the real backend)
+in `.env` and restart the dev server. To see the whole flow, run all three projects:
 
 | Project | Command | URL |
 | --- | --- | --- |

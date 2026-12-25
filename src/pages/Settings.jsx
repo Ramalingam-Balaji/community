@@ -5,7 +5,7 @@ import { BASE_COMMUNITIES } from "../data/seed";
 import { Avatar, Badge, Button, Card, CardHeader, ConfirmDialog, PageHeader, Toggle } from "../components/ui";
 
 export default function Settings() {
-  const { leader, settings, setSettings, resetDemo, toast } = useLeader();
+  const { leader, settings, setSettings, resetDemo, toast, demoMode } = useLeader();
   const [confirm, setConfirm] = useState(false);
   const toggles = [
     ["pushApprovals", "Tell me when the admin approves, rejects or asks for changes"],
@@ -65,11 +65,15 @@ export default function Settings() {
         </Card>
         <Card className="border-red-200 p-4 sm:p-5 lg:col-span-2">
           <h3 className="font-extrabold">Demo data</h3>
-          <p className="mt-1 text-sm text-theme-ink-muted">Resets members, proofs and reports in this browser. Requests already sent to the admin are not affected.</p>
+          <p className="mt-1 text-sm text-theme-ink-muted">
+            {demoMode
+              ? "Resets everything in this browser: members, proofs, reports, your requests and what is live, back to the sample data."
+              : "Resets members, proofs and reports in this browser. Requests already sent to the admin are not affected."}
+          </p>
           <Button className="mt-3 w-full sm:w-auto" tone="danger-outline" icon={RotateCcw} onClick={() => setConfirm(true)}>Reset demo data</Button>
         </Card>
       </div>
-      <ConfirmDialog open={confirm} title="Reset demo data?" message="Members, proofs and reports go back to the sample data." confirmLabel="Reset" onClose={() => setConfirm(false)} onConfirm={() => { resetDemo(); setConfirm(false); toast("Demo data reset"); }} />
+      <ConfirmDialog open={confirm} title="Reset demo data?" message={demoMode ? "Everything goes back to the sample data, including your requests." : "Members, proofs and reports go back to the sample data."} confirmLabel="Reset" onClose={() => setConfirm(false)} onConfirm={async () => { setConfirm(false); await resetDemo(); toast("Demo data reset"); }} />
     </>
   );
 }

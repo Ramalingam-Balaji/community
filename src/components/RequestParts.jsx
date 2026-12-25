@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, Clock, Info, MessageSquareWarning, Undo2, WifiOff, XCircle } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { AlertTriangle, CheckCircle2, Clock, Gavel, Info, MessageSquareWarning, Undo2, WifiOff, XCircle } from "lucide-react";
 import { useLeader } from "../store/LeaderStore";
 import { Badge, Button, ConfirmDialog, cx } from "./ui";
 import { fmtDate, timeAgo } from "../utils/format";
@@ -44,7 +45,8 @@ export function ApiErrorBanner() {
 
 /** Banner for an item that already has a change waiting (or sent back). */
 export function OpenRequestBanner({ request, onEdit }) {
-  const { withdrawRequest } = useLeader();
+  const { withdrawRequest, demoMode } = useLeader();
+  const navigate = useNavigate();
   const [confirm, setConfirm] = useState(false);
   if (!request) return null;
   const changes = request.status === "changes_requested";
@@ -57,6 +59,7 @@ export function OpenRequestBanner({ request, onEdit }) {
         </b>
         {onEdit && <Button size="sm" tone="outline" onClick={() => onEdit(request)}>{changes ? "Fix and send again" : "Edit request"}</Button>}
         <Button size="sm" tone="ghost" icon={Undo2} onClick={() => setConfirm(true)}>Withdraw</Button>
+        {demoMode && !changes && <Button size="sm" tone="outline" icon={Gavel} onClick={() => navigate(`/requests?open=${request.id}`)}>Review as admin</Button>}
       </div>
       {changes && request.adminNote && <p className="mt-1.5 rounded-lg bg-white/70 px-3 py-2">“{request.adminNote}” <span className="text-xs text-violet-700">— {request.reviewedBy}</span></p>}
       <ConfirmDialog
@@ -144,6 +147,37 @@ export function ChangeDiff({ request }) {
       </table>
     </div>
     </>
+  );
+}
+
+/**
+ * Demo mode only (no backend): lets whoever is presenting play the EatProtein
+ * admin, so the whole flow can be shown. In production the admin panel does this.
+ */
+export function DemoAdminPanel({ request }) {
+  const { reviewRequest } = useLeader();
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  if (request.status !== "pending") return null;
+  const decide = async (decision) => {
+    setBusy(true);
+    const ok = await reviewRequest(request.id, decision, note.trim());
+    setBusy(false);
+    if (ok) setNote("");
+  };
+  return (
+    <div className="rounded-2xl border border-dashed border-violet-300 bg-violet-50/60 p-3 sm:p-4">
+      <div className="flex items-center gap-2 text-sm font-extrabold text-violet-900">
+        <Gavel size={16} className="shrink-0" /> Demo: play the EatProtein admin
+      </div>
+      <p className="mt-1 text-xs text-violet-800">There is no admin panel connected, so decide here to see what the leader sees next. A note is needed to ask for changes or reject.</p>
+      <textarea rows={2} className="input mt-2" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note for the leader, e.g. Please add the meeting link" />
+      <div className="mt-2 flex flex-wrap gap-2 [&>button]:flex-1 sm:[&>button]:flex-none">
+        <Button size="sm" tone="success" icon={CheckCircle2} disabled={busy} onClick={() => decide("approve")}>Approve</Button>
+        <Button size="sm" tone="outline" icon={MessageSquareWarning} disabled={busy || !note.trim()} onClick={() => decide("changes")}>Ask for changes</Button>
+        <Button size="sm" tone="danger-outline" icon={XCircle} disabled={busy || !note.trim()} onClick={() => decide("reject")}>Reject</Button>
+      </div>
+    </div>
   );
 }
 

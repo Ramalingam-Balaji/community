@@ -87,7 +87,7 @@ export default function Dashboard() {
             {requests.length ? (
               <ul className="divide-y divide-theme-border px-4 pb-3 sm:px-5">
                 {requests.slice(0, 5).map((r) => (
-                  <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2.5">
+                  <li key={r.id} role="button" tabIndex={0} onClick={() => navigate(`/requests?open=${r.id}`)} onKeyDown={(e) => e.key === "Enter" && navigate(`/requests?open=${r.id}`)} className="-mx-2 flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg px-2 py-2.5 hover:bg-theme-surface-alt/50">
                     <span className="min-w-[12rem] flex-1">
                       <b className="block truncate text-sm">{r.summary}</b>
                       <span className="text-xs text-theme-ink-muted">{TYPE_LABEL[r.type]} · {timeAgo(r.updatedAt)}</span>

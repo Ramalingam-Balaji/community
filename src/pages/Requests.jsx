@@ -1,16 +1,16 @@
-import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, ClipboardCheck, RefreshCw, Undo2 } from "lucide-react";
 import { useLeader } from "../store/LeaderStore";
 import { Badge, Button, Card, DataTable, Modal, PageHeader, SearchInput, Select, Tabs } from "../components/ui";
-import { ACTION_LABEL, ApiErrorBanner, ChangeDiff, REQUEST_STATUS, RequestStatusBadge, RequestTimeline, TYPE_LABEL } from "../components/RequestParts";
+import { ACTION_LABEL, ApiErrorBanner, ChangeDiff, DemoAdminPanel, REQUEST_STATUS, RequestStatusBadge, RequestTimeline, TYPE_LABEL } from "../components/RequestParts";
 import { useTab } from "../utils/hooks";
 import { fmtDate, timeAgo } from "../utils/format";
 
 const FIX_ROUTE = { profile: "/community", rules: "/community?tab=rules", post: "/posts?tab=waiting", challenge: "/challenges", event: "/events", member: "/members" };
 
 function RequestDetail({ request, onClose }) {
-  const { withdrawRequest } = useLeader();
+  const { withdrawRequest, demoMode } = useLeader();
   const navigate = useNavigate();
   const open = ["pending", "changes_requested"].includes(request.status);
   return (
@@ -25,6 +25,7 @@ function RequestDetail({ request, onClose }) {
         <div className="flex flex-wrap items-center gap-2"><RequestStatusBadge status={request.status} />{request.reviewedBy && <span className="text-sm text-theme-ink-muted">by {request.reviewedBy}, {timeAgo(request.reviewedAt)}</span>}</div>
         {request.adminNote && <p className="rounded-xl bg-violet-50 px-3 py-2 text-sm text-violet-900"><b>Admin's note:</b> “{request.adminNote}”</p>}
         {request.note && <p className="rounded-xl bg-theme-surface px-3 py-2 text-sm"><b>Your note:</b> {request.note}</p>}
+        {demoMode && <DemoAdminPanel request={request} />}
         <ChangeDiff request={request} />
         <div>
           <h4 className="mb-2 text-sm font-extrabold">History</h4>
@@ -36,12 +37,23 @@ function RequestDetail({ request, onClose }) {
 }
 
 export default function Requests() {
-  const { requests, refresh, apiState } = useLeader();
+  const { requests, refresh, apiState, demoMode } = useLeader();
+  const [params, setParams] = useSearchParams();
   const [tab, setTab] = useTab("all");
   const [type, setType] = useState("all");
   const [q, setQ] = useState("");
   const [openId, setOpenId] = useState(null);
   const opened = requests.find((r) => r.id === openId);
+
+  // Links like /requests?open=<id> open that request's details.
+  useEffect(() => {
+    const id = params.get("open");
+    if (!id) return;
+    setOpenId(id);
+    const next = new URLSearchParams(params);
+    next.delete("open");
+    setParams(next, { replace: true });
+  }, [params, setParams]);
 
   const count = (s) => requests.filter((r) => r.status === s).length;
   const rows = useMemo(
@@ -63,7 +75,10 @@ export default function Requests() {
       <ApiErrorBanner />
       <Card className="mb-4 flex items-start gap-3 p-4 text-sm sm:items-center sm:gap-4">
         <ClipboardCheck size={22} className="shrink-0 text-theme-primary" />
-        <span className="min-w-0 flex-1">You send a change → the EatProtein admin checks it → once approved it shows on the website. If the admin asks for changes, fix it and send it again.</span>
+        <span className="min-w-0 flex-1">
+          You send a change → the EatProtein admin checks it → once approved it shows on the website. If the admin asks for changes, fix it and send it again.
+          {demoMode && <b className="mt-1 block text-violet-800">Demo mode: open a request that's waiting and use “Play the admin” to approve it, ask for changes or reject it.</b>}
+        </span>
       </Card>
       <Tabs className="mb-4" value={tab} onChange={setTab} tabs={[["all", "All", requests.length], ...Object.keys(REQUEST_STATUS).map((s) => [s, REQUEST_STATUS[s].label, count(s)])]} />
       <Card>

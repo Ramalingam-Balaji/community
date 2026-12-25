@@ -1,7 +1,16 @@
 // Client for the Community API (change requests + published content).
-// Demo: served by this app's dev server at /api (mock-api/communityApi.js).
-// Live: set VITE_COMMUNITY_API_URL to the backend's base URL.
-const BASE = (import.meta.env.VITE_COMMUNITY_API_URL || "/api").replace(/\/$/, "");
+// No VITE_COMMUNITY_API_URL: demo mode. Everything runs in the browser
+//   (src/api/browserApi.js, saved in localStorage), so the app works as a
+//   static site with no server, e.g. on Vercel.
+// VITE_COMMUNITY_API_URL set: talks to that server, e.g. the shared demo API
+//   at http://localhost:3200/api (see README) or the real backend.
+import { browserApi } from "./browserApi";
+
+const SERVER_URL = (import.meta.env.VITE_COMMUNITY_API_URL || "").trim();
+const BASE = SERVER_URL.replace(/\/$/, "");
+
+/** True when there is no backend and the browser stands in for it. */
+export const DEMO_MODE = !SERVER_URL;
 
 async function call(path, { method = "GET", body } = {}) {
   let res;
@@ -19,7 +28,8 @@ async function call(path, { method = "GET", body } = {}) {
   return data;
 }
 
-export const api = {
+const serverApi = {
+  demo: false,
   health: () => call("/health"),
   listRequests: (query = {}) => {
     const qs = new URLSearchParams(Object.entries(query).filter(([, v]) => v)).toString();
@@ -30,3 +40,5 @@ export const api = {
   withdrawRequest: (id) => call(`/requests/${id}/withdraw`, { method: "POST", body: {} }),
   published: (communityId) => call(`/published/${encodeURIComponent(communityId)}`),
 };
+
+export const api = DEMO_MODE ? browserApi : serverApi;

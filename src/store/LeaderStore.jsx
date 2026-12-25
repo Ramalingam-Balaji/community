@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { BASE_CHALLENGES, BASE_COMMUNITIES, LEADERS, buildSeed } from "../data/seed";
-import { api } from "../api/communityApi";
+import { DEMO_MODE, api } from "../api/communityApi";
 
 // Leader dashboard state.
 // - Moderation data (members, proofs, reports) is local demo data
@@ -160,6 +160,23 @@ export function LeaderProvider({ children }) {
     [refresh, toast]
   );
 
+  /** Demo mode only: act as the EatProtein admin to show the full approval flow. */
+  const reviewRequest = useCallback(
+    async (id, decision, note) => {
+      try {
+        await api.reviewRequest(id, { decision, note });
+        await refresh();
+        const msg = { approve: "Approved. It's now live on the website.", changes: "Sent back to the leader with your note.", reject: "Request rejected." };
+        toast(msg[decision], decision === "approve" ? "success" : "info");
+        return true;
+      } catch (e) {
+        toast(e.message, "error");
+        return false;
+      }
+    },
+    [refresh, toast]
+  );
+
   /** The open (pending / changes requested) request for an item, if any. */
   const openRequestFor = useCallback(
     (type, targetId = "") =>
@@ -187,15 +204,19 @@ export function LeaderProvider({ children }) {
 
   const setSettings = useCallback((patch) => setData((d) => ({ ...d, settings: { ...d.settings, ...patch } })), []);
 
-  const resetDemo = useCallback(() => {
+  const resetDemo = useCallback(async () => {
     localStorage.removeItem(DATA_KEY);
     setData(buildSeed());
-  }, []);
+    if (DEMO_MODE) {
+      await api.reset();
+      await refresh();
+    }
+  }, [refresh]);
 
   const value = {
     session, leader, login, logout,
     communityId: activeId, setCommunityId, community, live, local, settings: data.settings,
-    requests, apiState, refresh, submitChange, editRequest, withdrawRequest, openRequestFor,
+    requests, apiState, refresh, submitChange, editRequest, withdrawRequest, reviewRequest, openRequestFor, demoMode: DEMO_MODE,
     updateLocal, addActivity, setSettings, resetDemo,
     toast, toasts,
   };
