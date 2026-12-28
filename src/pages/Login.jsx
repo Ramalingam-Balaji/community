@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { ArrowLeft, KeyRound, LogIn, Phone, ShieldCheck } from "lucide-react";
 import logo from "../assets/logo.png";
-import { useLeader } from "../store/LeaderStore";
+import { findLeader, useLeader } from "../store/LeaderStore";
 import { BASE_COMMUNITIES, LEADERS } from "../data/seed";
 import { Avatar, Button } from "../components/ui";
+import { WEBSITE_URL } from "../utils/website";
 
-// Demo sign-in: mobile number + OTP. Only numbers of approved community
-// leaders can sign in. Any 6-digit OTP works in the demo.
+// Demo sign-in: mobile number + OTP. Only numbers of approved Protein
+// Ambassadors can sign in; approving an application in the admin panel is what
+// opens this for a number. Any 6-digit OTP works in the demo.
 // API: L0 POST /leader/auth/otp, POST /leader/auth/verify -> leader session.
-const WEBSITE_URL = (import.meta.env.VITE_WEBSITE_URL || "http://localhost:3000").replace(/\/$/, "");
 
 export default function Login() {
   const { login } = useLeader();
@@ -18,25 +19,30 @@ export default function Login() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const match = LEADERS.find((l) => l.phone === phone);
+  const [match, setMatch] = useState(null);
 
-  const sendOtp = (e) => {
+  const sendOtp = async (e) => {
     e.preventDefault();
     setError("");
     if (!/^[6-9]\d{9}$/.test(phone)) return setError("Enter a valid 10-digit mobile number.");
-    if (!match) return setError("This number isn't registered as a community leader.");
     setBusy(true);
-    setTimeout(() => {
-      setBusy(false);
+    try {
+      const person = await findLeader(phone);
+      if (!person) return setError("This number isn't an approved Protein Ambassador. If you applied, wait for the approval, then sign in with the same number.");
+      setMatch(person);
       setStep("otp");
-    }, 500);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const verify = (e) => {
     e.preventDefault();
     setError("");
     if (!/^\d{6}$/.test(otp)) return setError("Enter the 6-digit code.");
-    login(match.id);
+    login(match);
   };
 
   return (
@@ -53,13 +59,13 @@ export default function Login() {
               <li>• The EatProtein team approves every public change before members see it</li>
             </ul>
           </div>
-          <p className="text-xs text-white/60">Not a leader yet? <a className="font-bold text-white underline" href={`${WEBSITE_URL}/protein-club/leader-application`}>Apply on the website</a></p>
+          <p className="text-xs text-white/60">Not an ambassador yet? <a className="font-bold text-white underline" href={`${WEBSITE_URL}/protein-club/ambassador`}>Apply on the website</a></p>
         </div>
 
         <div className="p-5 sm:p-8">
           <img src={logo} alt="EatProtein" className="h-9 sm:h-10" />
-          <h1 className="mt-5 text-xl font-extrabold sm:text-2xl">Community Leader sign in</h1>
-          <p className="mt-1 text-sm text-theme-ink-muted">Use the mobile number on your leader profile.</p>
+          <h1 className="mt-5 text-xl font-extrabold sm:text-2xl">Protein Ambassador sign in</h1>
+          <p className="mt-1 text-sm text-theme-ink-muted">Use the same mobile number as your EatProtein account.</p>
 
           {step === "phone" ? (
             <form onSubmit={sendOtp} className="mt-6">
@@ -89,7 +95,7 @@ export default function Login() {
           )}
 
           <div className="mt-6 rounded-2xl bg-theme-surface p-3">
-            <p className="mb-2 text-xs font-bold text-theme-ink-muted">Demo leaders (tap to fill the number)</p>
+            <p className="mb-2 text-xs font-bold text-theme-ink-muted">Demo ambassadors (tap to fill the number)</p>
             <div className="space-y-1.5">
               {LEADERS.map((l) => (
                 <button key={l.id} type="button" onClick={() => { setPhone(l.phone); setStep("phone"); setError(""); }} className="flex w-full items-center gap-2.5 rounded-xl bg-white px-3 py-2.5 text-left text-sm hover:ring-1 hover:ring-theme-primary/40">
@@ -106,7 +112,7 @@ export default function Login() {
           </div>
 
           <p className="mt-5 text-center text-xs text-theme-ink-muted md:hidden">
-            Not a leader yet? <a className="font-bold text-theme-primary underline" href={`${WEBSITE_URL}/protein-club/leader-application`}>Apply on the website</a>
+            Not an ambassador yet? <a className="font-bold text-theme-primary underline" href={`${WEBSITE_URL}/protein-club/ambassador`}>Apply on the website</a>
           </p>
         </div>
       </div>

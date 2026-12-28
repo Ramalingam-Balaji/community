@@ -71,8 +71,22 @@
         "startDate": "2027-01-05",
         "goal": "Build Muscle",
         "rewardCoins": 60,
-        "rewardPoints": 100,
-        "dailyTasks": ["Log every meal with protein grams", "Do 50 squats (split into sets)", "Post one progress photo a week"]
+        "days": [
+          {"dayNo": 1, "week": 1, "title": "Set Your Protein Target", "videoUrl": "https://videos.eatprotein.in/21-day/day-1.mp4", "duration": "3:10", "activities": ["Watch the video", "Do 50 squats (split into sets)", "Log every meal with protein grams"], "assignment": "Share a photo of today's high-protein meal."},
+          {"dayNo": 2, "week": 1, "title": "Squat Form Basics", "videoUrl": "https://videos.eatprotein.in/21-day/day-2.mp4", "duration": "4:17", "activities": ["Watch the video", "Do 50 squats (split into sets)", "Log every meal with protein grams"], "assignment": ""},
+          {"dayNo": 3, "week": 1, "title": "Protein-Rich Breakfast", "videoUrl": "https://videos.eatprotein.in/21-day/day-3.mp4", "duration": "5:24", "activities": ["Watch the video", "Do 50 squats (split into sets)", "Log every meal with protein grams"], "assignment": "Share a photo of today's high-protein meal."},
+          {"dayNo": 4, "week": 1, "title": "Split Your Sets", "videoUrl": "https://videos.eatprotein.in/21-day/day-4.mp4", "duration": "3:31", "activities": ["Watch the video", "Do 50 squats (split into sets)", "Log every meal with protein grams"], "assignment": ""},
+          {"dayNo": 5, "week": 1, "title": "Smart Protein Snacks", "videoUrl": "https://videos.eatprotein.in/21-day/day-5.mp4", "duration": "4:38", "activities": ["Watch the video", "Do 50 squats (split into sets)", "Log every meal with protein grams"], "assignment": "Share a photo of today's high-protein meal."},
+          {"dayNo": 6, "week": 1, "title": "Stronger Legs, Better Balance", "videoUrl": "https://videos.eatprotein.in/21-day/day-6.mp4", "duration": "5:45", "activities": ["Watch the video", "Do 50 squats (split into sets)", "Log every meal with protein grams"], "assignment": ""},
+          {"dayNo": 7, "week": 1, "title": "Week 1 Check-in", "videoUrl": "https://videos.eatprotein.in/21-day/day-7.mp4", "duration": "3:52", "activities": ["Watch the video", "Do 50 squats (split into sets)", "Log every meal with protein grams"], "assignment": "Share a photo of today's high-protein meal."},
+          {"dayNo": 8, "week": 2, "title": "Hydration & Recovery", "videoUrl": "https://videos.eatprotein.in/21-day/day-8.mp4", "duration": "4:59", "activities": ["Watch the video", "Do 50 squats (split into sets)", "Log every meal with protein grams"], "assignment": ""},
+          {"dayNo": 9, "week": 2, "title": "Plant Protein Power", "videoUrl": "https://videos.eatprotein.in/21-day/day-9.mp4", "duration": "5:16", "activities": ["Watch the video", "Do 50 squats (split into sets)", "Log every meal with protein grams"], "assignment": "Share a photo of today's high-protein meal."},
+          {"dayNo": 10, "week": 2, "title": "Slow Squats", "videoUrl": "https://videos.eatprotein.in/21-day/day-10.mp4", "duration": "3:23", "activities": ["Watch the video", "Do 50 squats (split into sets)", "Log every meal with protein grams"], "assignment": ""},
+          {"dayNo": 11, "week": 2, "title": "Protein After Training", "videoUrl": "https://videos.eatprotein.in/21-day/day-11.mp4", "duration": "4:30", "activities": ["Watch the video", "Do 50 squats (split into sets)", "Log every meal with protein grams"], "assignment": "Share a photo of today's high-protein meal."},
+          {"dayNo": 12, "week": 2, "title": "Eating Out the Smart Way", "videoUrl": "https://videos.eatprotein.in/21-day/day-12.mp4", "duration": "5:37", "activities": ["Watch the video", "Do 50 squats (split into sets)", "Log every meal with protein grams"], "assignment": ""},
+          {"dayNo": 13, "week": 2, "title": "Meal Prep Day", "videoUrl": "https://videos.eatprotein.in/21-day/day-13.mp4", "duration": "3:44", "activities": ["Watch the video", "Do 50 squats (split into sets)", "Log every meal with protein grams"], "assignment": "Share a photo of today's high-protein meal."},
+          {"dayNo": 14, "week": 2, "title": "Finish Strong", "videoUrl": "https://videos.eatprotein.in/21-day/day-14.mp4", "duration": "4:51", "activities": ["Watch the video", "Do 50 squats (split into sets)", "Log every meal with protein grams"], "assignment": ""}
+        ]
       },
       "before": null,
       "leader": { "id": "l1", "name": "Rohit Varma" },

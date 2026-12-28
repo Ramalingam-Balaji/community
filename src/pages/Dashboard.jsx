@@ -49,7 +49,7 @@ export default function Dashboard() {
       <ApiErrorBanner />
 
       <div className="mb-4 grid grid-cols-2 gap-3 sm:mb-5 md:grid-cols-3 xl:grid-cols-5 [&>*:last-child:nth-child(odd)]:col-span-2 md:[&>*:last-child:nth-child(odd)]:col-span-1">
-        <StatCard icon={Users} value={fmtNum(stats.members)} label="Members" delta={6} tone="green" onClick={() => navigate("/members")} />
+        <StatCard icon={Users} value={fmtNum(stats.members)} label="Members" delta={community.membersCount > 1 ? 6 : undefined} tone="green" onClick={() => navigate("/members")} />
         <StatCard icon={Activity} value={`${stats.activePct}%`} label="Active this week" tone="blue" />
         <StatCard icon={Target} value={`${stats.avgGoal}%`} label="Avg. days protein goal hit" tone="orange" />
         <StatCard icon={Globe2} value={live.posts.length + live.challenges.length + live.events.length} label="Your items live on website" tone="teal" />
@@ -131,6 +131,7 @@ export default function Dashboard() {
           <Card className="p-4 md:col-span-2 xl:col-span-1">
             <h3 className="mb-2 flex items-center gap-2 font-extrabold"><UserCheck size={18} className="text-theme-primary" /> Recent activity</h3>
             <ul className="divide-y divide-theme-border">
+              {!local.activity.length && <li className="py-2 text-sm text-theme-ink-muted">Nothing yet. What members do shows here.</li>}
               {local.activity.slice(0, 6).map((a) => (
                 <li key={a.id} className="py-2 text-sm">
                   {a.text}

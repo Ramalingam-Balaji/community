@@ -1,25 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
-import { Eye, ListChecks, Send, UsersRound } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { ListChecks, Plus, Send } from "lucide-react";
 import { useLeader } from "../store/LeaderStore";
-import { CATEGORIES, GOALS } from "../data/seed";
-import { Badge, Button, Card, Field, PageHeader, Select, Tabs } from "../components/ui";
+import { Button, Card, Field, PageHeader, Tabs } from "../components/ui";
 import { ApiErrorBanner, ApprovalNote, OpenRequestBanner } from "../components/RequestParts";
+import { CardPreview, PROFILE_FIELDS, ProfileFields, validateProfile } from "../components/CommunityForm";
+import CommunityCards from "../components/CommunityCards";
 import ListEditor from "../components/ListEditor";
 import { useTab } from "../utils/hooks";
-import { fmtNum } from "../utils/format";
 
-const PROFILE_FIELDS = ["title", "shortTitle", "category", "goal", "description", "about", "benefits", "welcomeMessage"];
 const pick = (obj, keys) => Object.fromEntries(keys.map((k) => [k, obj[k]]));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-
-function validateProfile(f) {
-  if (f.title.trim().length < 4) return "The community name needs at least 4 characters.";
-  if (f.shortTitle.trim().length < 3) return "The short name needs at least 3 characters.";
-  if (f.description.trim().length < 20) return "Write a short description of at least 20 characters.";
-  if (f.about.trim().length < 40) return "Write at least 40 characters in About.";
-  if (f.benefits.filter((b) => b.trim()).length < 2) return "List at least 2 things members get.";
-  return "";
-}
 
 function DetailsForm() {
   const { community, openRequestFor, submitChange, editRequest } = useLeader();
@@ -67,27 +58,7 @@ function DetailsForm() {
       <Card className="min-w-0 space-y-4 p-4 sm:p-5">
         <ApprovalNote />
         <OpenRequestBanner request={open} />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Community name"><input className="input" maxLength={80} value={form.title} onChange={set("title")} /></Field>
-          <Field label="Short name" hint="Used on cards and menus."><input className="input" maxLength={40} value={form.shortTitle} onChange={set("shortTitle")} /></Field>
-          <Field label="Category"><Select value={form.category} onChange={set("category")} options={CATEGORIES} /></Field>
-          <Field label="Main goal"><Select value={form.goal} onChange={set("goal")} options={GOALS} /></Field>
-          <Field label="Short description" className="sm:col-span-2" hint={`${form.description.length}/180 · shown on the community card`}>
-            <textarea rows={2} className="input" maxLength={180} value={form.description} onChange={set("description")} />
-          </Field>
-          <Field label="About the community" className="sm:col-span-2" hint={`${form.about.length}/800`}>
-            <textarea rows={4} className="input" maxLength={800} value={form.about} onChange={set("about")} />
-          </Field>
-          <Field label="What members get" className="sm:col-span-2">
-            <ListEditor items={form.benefits} onChange={set("benefits")} max={8} maxLength={60} placeholder="e.g. Weekly meal plans" />
-          </Field>
-          <Field label="Welcome message for new members" className="sm:col-span-2">
-            <textarea rows={2} className="input" maxLength={300} value={form.welcomeMessage} onChange={set("welcomeMessage")} />
-          </Field>
-          <Field label="Note for the admin (optional)" className="sm:col-span-2" hint="Why you're making this change. Only the admin sees it.">
-            <input className="input" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
-          </Field>
-        </div>
+        <ProfileFields form={form} set={set} note={note} setNote={setNote} />
         {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{error}</p>}
         <div className="flex flex-wrap items-center gap-3 [&>button]:flex-1 sm:[&>button]:flex-none">
           <Button icon={Send} onClick={submit} disabled={busy}>{busy ? "Sending…" : open ? "Update request" : "Send for approval"}</Button>
@@ -96,21 +67,7 @@ function DetailsForm() {
         </div>
       </Card>
 
-      <Card className="h-fit overflow-hidden xl:sticky xl:top-24">
-        <div className="flex items-center gap-2 border-b border-theme-border px-4 py-3 text-sm font-extrabold"><Eye size={16} className="text-theme-primary" /> Preview of the website card</div>
-        <div className="bg-gradient-to-br from-theme-primary-deep to-theme-primary p-5 text-white">
-          <Badge tone="green">{form.category}</Badge>
-          <h3 className="mt-2 break-words text-xl font-extrabold">{form.title || "Community name"}</h3>
-          <p className="mt-1 break-words text-sm text-white/80">{form.description}</p>
-          <p className="mt-3 flex items-center gap-1.5 text-xs font-bold text-white/80"><UsersRound size={14} /> {fmtNum(community.membersCount)} members</p>
-        </div>
-        <div className="space-y-2 p-4 text-sm">
-          <p className="break-words text-theme-ink-muted">{form.about}</p>
-          <div className="flex flex-wrap gap-1.5">
-            {form.benefits.filter(Boolean).map((b) => <Badge key={b} tone="teal">{b}</Badge>)}
-          </div>
-        </div>
-      </Card>
+      <CardPreview form={form} membersCount={community.membersCount} />
     </div>
   );
 }
@@ -162,14 +119,32 @@ function RulesForm() {
 }
 
 export default function CommunityProfile() {
+  const { community, communityId } = useLeader();
+  const navigate = useNavigate();
   const [tab, setTab] = useTab("details");
   return (
     <>
-      <PageHeader title="Community" highlight="Details" sub="Your community's name, description, benefits and rules on the website." />
+      <PageHeader
+        title="My"
+        highlight="Communities"
+        sub="The communities you run, and new ones waiting for approval."
+        actions={<Button icon={Plus} onClick={() => navigate("/community/new")}>Add New Community</Button>}
+      />
       <ApiErrorBanner />
-      <Tabs className="mb-4" value={tab} onChange={setTab} tabs={[["details", "Details"], ["rules", "Rules"]]} />
-      {tab === "details" ? <DetailsForm /> : <RulesForm />}
-      {tab === "rules" && <p className="mt-3 flex items-center gap-1.5 text-xs text-theme-ink-muted"><ListChecks size={14} /> Tip: short, clear rules are easier to follow and to moderate.</p>}
+      <CommunityCards />
+      {community && (
+        <>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="break-words text-lg font-extrabold sm:text-xl">{community.title}</h2>
+              <p className="text-sm text-theme-ink-muted">Its name, description, benefits and rules on the website.</p>
+            </div>
+            <Tabs value={tab} onChange={setTab} tabs={[["details", "Details"], ["rules", "Rules"]]} />
+          </div>
+          {tab === "details" ? <DetailsForm key={communityId} /> : <RulesForm key={communityId} />}
+          {tab === "rules" && <p className="mt-3 flex items-center gap-1.5 text-xs text-theme-ink-muted"><ListChecks size={14} /> Tip: short, clear rules are easier to follow and to moderate.</p>}
+        </>
+      )}
     </>
   );
 }

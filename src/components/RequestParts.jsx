@@ -4,8 +4,9 @@ import { AlertTriangle, CheckCircle2, Clock, Gavel, Info, MessageSquareWarning, 
 import { useLeader } from "../store/LeaderStore";
 import { Badge, Button, ConfirmDialog, cx } from "./ui";
 import { fmtDate, timeAgo } from "../utils/format";
+import { DaysReview } from "./challengeDays";
 
-export const TYPE_LABEL = { profile: "Community details", rules: "Rules", post: "Post", challenge: "Challenge", event: "Event", member: "Member" };
+export const TYPE_LABEL = { community: "New community", profile: "Community details", rules: "Rules", post: "Post", challenge: "Challenge", event: "Event", member: "Member" };
 export const ACTION_LABEL = { create: "New", update: "Edit", delete: "Remove", remove: "Remove member", role: "Change role" };
 
 export const REQUEST_STATUS = {
@@ -88,7 +89,7 @@ export const FIELD_LABEL = {
   title: "Title", shortTitle: "Short name", category: "Category", goal: "Goal", description: "Short description", about: "About",
   benefits: "What members get", welcomeMessage: "Welcome message", rules: "Rules", text: "Post text", tags: "Tags", imageUrl: "Image link",
   isPinned: "Pinned", subtitle: "Summary", durationDays: "Days", startDate: "Start date", rewardCoins: "Coins on completion",
-  rewardPoints: "Points", dailyTasks: "Daily tasks", type: "Type", mode: "Mode", date: "Date", startTime: "Starts", endTime: "Ends",
+  dailyTasks: "Daily tasks", type: "Type", mode: "Mode", date: "Date", startTime: "Starts", endTime: "Ends",
   location: "Venue", link: "Joining link", hostName: "Host", capacity: "Seats", memberName: "Member", role: "New role", reason: "Reason",
 };
 
@@ -96,7 +97,7 @@ export const FIELD_LABEL = {
 export function ChangeDiff({ request }) {
   const after = request.payload || {};
   const before = request.before || {};
-  const keys = Object.keys(after).filter((k) => !k.startsWith("_"));
+  const keys = Object.keys(after).filter((k) => !k.startsWith("_") && k !== "days" && k !== "rewardPoints"); // days: listed below; rewardPoints: retired, may be in old requests
   if (request.action === "delete") {
     return <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">Remove “{before.title || request.summary}” from the website.</p>;
   }
@@ -146,6 +147,12 @@ export function ChangeDiff({ request }) {
         </tbody>
       </table>
     </div>
+    {after.days?.length > 0 && (
+      <div className="mt-4">
+        <h4 className="mb-2 text-sm font-extrabold">Day content ({after.days.length} days)</h4>
+        <DaysReview days={after.days} before={request.before ? before.days || [] : undefined} />
+      </div>
+    )}
     </>
   );
 }
@@ -170,8 +177,8 @@ export function DemoAdminPanel({ request }) {
       <div className="flex items-center gap-2 text-sm font-extrabold text-violet-900">
         <Gavel size={16} className="shrink-0" /> Demo: play the EatProtein admin
       </div>
-      <p className="mt-1 text-xs text-violet-800">There is no admin panel connected, so decide here to see what the leader sees next. A note is needed to ask for changes or reject.</p>
-      <textarea rows={2} className="input mt-2" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note for the leader, e.g. Please add the meeting link" />
+      <p className="mt-1 text-xs text-violet-800">There is no admin panel connected, so decide here to see what the ambassador sees next. A note is needed to ask for changes or reject.</p>
+      <textarea rows={2} className="input mt-2" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note for the ambassador, e.g. Please add the meeting link" />
       <div className="mt-2 flex flex-wrap gap-2 [&>button]:flex-1 sm:[&>button]:flex-none">
         <Button size="sm" tone="success" icon={CheckCircle2} disabled={busy} onClick={() => decide("approve")}>Approve</Button>
         <Button size="sm" tone="outline" icon={MessageSquareWarning} disabled={busy || !note.trim()} onClick={() => decide("changes")}>Ask for changes</Button>

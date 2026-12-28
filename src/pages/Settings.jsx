@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { BellRing, RotateCcw, ShieldCheck, UserRound } from "lucide-react";
 import { useLeader } from "../store/LeaderStore";
-import { BASE_COMMUNITIES } from "../data/seed";
 import { Avatar, Badge, Button, Card, CardHeader, ConfirmDialog, PageHeader, Toggle } from "../components/ui";
 
 export default function Settings() {
-  const { leader, settings, setSettings, resetDemo, toast, demoMode } = useLeader();
+  const { leader, communityInfo, settings, setSettings, resetDemo, toast, demoMode } = useLeader();
   const [confirm, setConfirm] = useState(false);
   const toggles = [
     ["pushApprovals", "Tell me when the admin approves, rejects or asks for changes"],
@@ -15,10 +14,10 @@ export default function Settings() {
   ];
   return (
     <>
-      <PageHeader title="Settings" sub="Your leader profile and notifications." />
+      <PageHeader title="Settings" sub="Your ambassador profile and notifications." />
       <div className="grid max-w-5xl grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader icon={UserRound} title="Your leader profile" sub="To change these, contact the EatProtein team." />
+          <CardHeader icon={UserRound} title="Your ambassador profile" sub="To change these, contact the EatProtein team." />
           <div className="space-y-3 px-4 pb-5 sm:px-5">
             <div className="flex items-center gap-3">
               <Avatar name={leader.name} avatar={leader.avatar} size={56} />
@@ -28,7 +27,7 @@ export default function Settings() {
               </div>
             </div>
             <p className="text-sm">Mobile: <b>+91 {leader.phone}</b></p>
-            <div className="flex flex-wrap gap-1.5">{leader.communityIds.map((id) => <Badge key={id} tone="teal">{BASE_COMMUNITIES[id].title}</Badge>)}</div>
+            <div className="flex flex-wrap gap-1.5">{leader.communityIds.length ? leader.communityIds.map((id) => <Badge key={id} tone="teal">{communityInfo(id)?.title}</Badge>) : <span className="text-sm text-theme-ink-muted">No community assigned yet</span>}</div>
           </div>
         </Card>
         <Card>

@@ -6,24 +6,22 @@ import {
 } from "lucide-react";
 import logo from "../assets/logo.png";
 import { useLeader } from "../store/LeaderStore";
-import { BASE_COMMUNITIES } from "../data/seed";
+import { WEBSITE_URL } from "../utils/website";
 import { Avatar, Toasts, cx, useLockBodyScroll } from "./ui";
 
 export const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/community", label: "Community Details", icon: UsersRound },
+  { to: "/community", label: "My Communities", icon: UsersRound, always: true },
   { to: "/members", label: "Members", icon: Users },
   { to: "/posts", label: "Posts & Moderation", icon: MessagesSquare },
   { to: "/challenges", label: "Challenges", icon: Trophy },
   { to: "/events", label: "Events", icon: CalendarDays },
-  { to: "/requests", label: "Approval Requests", icon: ClipboardCheck },
-  { to: "/settings", label: "Settings", icon: Settings },
+  { to: "/requests", label: "Approval Requests", icon: ClipboardCheck, always: true },
+  { to: "/settings", label: "Settings", icon: Settings, always: true },
 ];
 
-const WEBSITE_URL = (import.meta.env.VITE_WEBSITE_URL || "http://localhost:3000").replace(/\/$/, "");
-
 function Sidebar({ open, onClose, badges, communityId }) {
-  const { leader, setCommunityId } = useLeader();
+  const { leader, setCommunityId, communityInfo } = useLeader();
   const many = leader.communityIds.length > 1;
   useLockBodyScroll(open);
   useEffect(() => {
@@ -50,7 +48,7 @@ function Sidebar({ open, onClose, badges, communityId }) {
             <X size={20} />
           </button>
         </div>
-        <div className="px-6 pb-1 pt-2 text-[20px] font-extrabold">Community Leader</div>
+        <div className="px-6 pb-1 pt-2 text-[20px] font-extrabold">Protein Ambassador</div>
         <div className="px-6 pb-3 text-xs font-semibold text-white/60">Protein Club</div>
         {many && (
           <label className="mx-4 mb-3 block md:hidden">
@@ -61,13 +59,13 @@ function Sidebar({ open, onClose, badges, communityId }) {
               className="w-full rounded-lg border border-white/25 bg-white/10 px-3 py-2 text-base font-bold text-white outline-none focus:border-white/60"
             >
               {leader.communityIds.map((id) => (
-                <option key={id} value={id} className="text-theme-ink">{BASE_COMMUNITIES[id]?.title}</option>
+                <option key={id} value={id} className="text-theme-ink">{communityInfo(id)?.title}</option>
               ))}
             </select>
           </label>
         )}
         <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 pb-4">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
+          {NAV.filter((n) => communityId || n.always || n.end).map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -81,7 +79,7 @@ function Sidebar({ open, onClose, badges, communityId }) {
             </NavLink>
           ))}
         </nav>
-        <a href={`${WEBSITE_URL}/protein-club/community/${communityId}`} target="_blank" rel="noreferrer" className="mx-4 mb-[max(1.25rem,env(safe-area-inset-bottom))] flex items-center gap-3 rounded-xl border border-white/25 px-4 py-3 text-sm font-semibold text-white/90 hover:bg-white/10">
+        <a href={`${WEBSITE_URL}/protein-club/${communityId ? `community/${communityId}` : "communities"}`} target="_blank" rel="noreferrer" className="mx-4 mb-[max(1.25rem,env(safe-area-inset-bottom))] flex items-center gap-3 rounded-xl border border-white/25 px-4 py-3 text-sm font-semibold text-white/90 hover:bg-white/10">
           <ExternalLink size={22} />
           <span className="leading-snug">
             View on website
@@ -95,14 +93,14 @@ function Sidebar({ open, onClose, badges, communityId }) {
 }
 
 function CommunitySwitcher() {
-  const { leader, communityId, setCommunityId } = useLeader();
+  const { leader, communityId, setCommunityId, communityInfo } = useLeader();
   const [open, setOpen] = useState(false);
   const many = leader.communityIds.length > 1;
   return (
     <div className="relative hidden md:block">
       <button type="button" disabled={!many} onClick={() => setOpen((o) => !o)} className="flex items-center gap-2 rounded-xl border border-theme-border px-4 py-2 text-sm disabled:cursor-default">
         <span className="text-theme-ink-muted">Community:</span>
-        <span className="font-extrabold">{BASE_COMMUNITIES[communityId]?.shortTitle}</span>
+        <span className="font-extrabold">{communityInfo(communityId)?.shortTitle || "Not assigned yet"}</span>
         {many && <ChevronDown size={16} />}
       </button>
       {open && (
@@ -111,7 +109,7 @@ function CommunitySwitcher() {
           <div className="absolute right-0 z-40 mt-2 w-64 rounded-xl border border-theme-border bg-white py-1 shadow-2xl">
             {leader.communityIds.map((id) => (
               <button key={id} type="button" onClick={() => { setCommunityId(id); setOpen(false); }} className={cx("block w-full px-4 py-2 text-left text-sm font-semibold hover:bg-theme-surface-alt", id === communityId && "text-theme-primary")}>
-                {BASE_COMMUNITIES[id]?.title}
+                {communityInfo(id)?.title}
               </button>
             ))}
           </div>
@@ -224,7 +222,7 @@ export default function Layout() {
             {Object.values(badges).some(Boolean) && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-theme-accent ring-2 ring-white" />}
           </button>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-base font-extrabold sm:text-lg lg:text-[22px]">{community?.title}</div>
+            <div className="truncate text-base font-extrabold sm:text-lg lg:text-[22px]">{community?.title || "Protein Ambassador"}</div>
             <div className="truncate text-xs font-semibold text-theme-ink-muted lg:hidden">{current?.label}</div>
           </div>
           <CommunitySwitcher />

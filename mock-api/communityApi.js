@@ -18,10 +18,15 @@
  *   POST  /api/requests/:id/review      admin: { decision: approve | reject | changes, note, reviewer }
  *   GET   /api/published                approved content of every community
  *   GET   /api/published/:communityId   approved content of one community
+ *
+ * A new community is sent as { type: "community", action: "create" }: see newCommunity.js.
+ * Protein Ambassador applications, sign-in and referrals: see ambassadors.js.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { handleAmbassadors } from "./ambassadors.js";
+import { checkNewCommunity, publishNewCommunity } from "./newCommunity.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // COMMUNITY_API_DB lets a second copy (e.g. for tests) use its own file.
@@ -30,6 +35,7 @@ const SEED_FILE = path.join(here, "seed.json");
 const MAX_BODY = 200 * 1024;
 
 export const REQUEST_TYPES = {
+  community: ["create"],
   profile: ["update"],
   rules: ["update"],
   post: ["create", "update", "delete"],
@@ -62,6 +68,7 @@ const emptyPublished = () => ({ profile: null, rules: null, posts: [], challenge
 
 /** Applies an approved request to the community's published content. */
 function applyRequest(db, req) {
+  if (req.type === "community") return publishNewCommunity(db, req, emptyPublished);
   const pub = (db.published[req.communityId] ||= emptyPublished());
   const p = req.payload || {};
   const listKey = { post: "posts", challenge: "challenges", event: "events" }[req.type];
@@ -129,6 +136,8 @@ export function communityApi() {
     if (req.method === "OPTIONS") return send(res, 204, {});
 
     try {
+      // Read the body first: nothing may change the file between reading and saving it.
+      const body = ["POST", "PATCH"].includes(req.method) ? await readBody(req) : {};
       const db = readDb();
       const [root, id, sub] = parts;
 
@@ -137,6 +146,13 @@ export function communityApi() {
       if (root === "published" && req.method === "GET") {
         if (id) return send(res, 200, db.published[id] || emptyPublished());
         return send(res, 200, db.published);
+      }
+
+      const handled = handleAmbassadors({ db, method: req.method, parts, query: Object.fromEntries(url.searchParams), body });
+      if (handled) {
+        const [status, body, changed] = handled;
+        if (changed) writeDb(db);
+        return send(res, status, body);
       }
 
       if (root === "requests") {
@@ -149,21 +165,22 @@ export function communityApi() {
         }
 
         if (!id && req.method === "POST") {
-          const b = await readBody(req);
+          const b = body;
           if (!REQUEST_TYPES[b.type]?.includes(b.action)) return send(res, 400, { error: "Unknown change type" });
-          if (!b.communityId || !b.leader?.id) return send(res, 400, { error: "communityId and leader are required" });
+          const created = b.type === "community" ? checkNewCommunity(db, b.payload) : null;
+          if (!(created || b.communityId) || !b.leader?.id) return send(res, 400, { error: "communityId and leader are required" });
           const at = now();
           const record = {
             id: newId("req"),
-            communityId: str(b.communityId, 80),
-            communityName: str(b.communityName, 120),
+            communityId: created?.id || str(b.communityId, 80),
+            communityName: created?.title || str(b.communityName, 120),
             type: b.type,
             action: b.action,
             targetId: str(b.targetId, 80) || (b.action === "create" ? newId(b.type) : ""),
             summary: str(b.summary, 200),
-            payload: b.payload || {},
+            payload: created?.payload || b.payload || {},
             before: b.before ?? null,
-            leader: { id: str(b.leader.id, 40), name: str(b.leader.name, 80) },
+            leader: { id: str(b.leader.id, 40), name: str(b.leader.name, 80), ...(created && { phone: str(b.leader.phone, 20) }) },
             note: str(b.note, 500),
             status: "pending",
             adminNote: "",
@@ -185,9 +202,12 @@ export function communityApi() {
 
         if (!sub && req.method === "PATCH") {
           if (!["pending", "changes_requested"].includes(record.status)) return send(res, 409, { error: "Only pending requests can be edited" });
-          const b = await readBody(req);
+          const b = body;
           const at = now();
-          if (b.payload) record.payload = b.payload;
+          if (b.payload && record.type === "community") {
+            const { id: communityId, title: communityName, payload } = checkNewCommunity(db, b.payload, record.id);
+            Object.assign(record, { communityId, communityName, payload });
+          } else if (b.payload) record.payload = b.payload;
           if (b.summary) record.summary = str(b.summary, 200);
           if (b.note != null) record.note = str(b.note, 500);
           record.status = "pending";
@@ -209,10 +229,10 @@ export function communityApi() {
 
         if (sub === "review" && req.method === "POST") {
           if (record.status !== "pending") return send(res, 409, { error: "This request is not waiting for review" });
-          const b = await readBody(req);
+          const b = body;
           const status = { approve: "approved", reject: "rejected", changes: "changes_requested" }[b.decision];
           if (!status) return send(res, 400, { error: "decision must be approve, reject or changes" });
-          if (status !== "approved" && !str(b.note, 500)) return send(res, 400, { error: "Add a note for the leader" });
+          if (status !== "approved" && !str(b.note, 500)) return send(res, 400, { error: "Add a note for the ambassador" });
           const at = now();
           record.status = status;
           record.adminNote = str(b.note, 500);

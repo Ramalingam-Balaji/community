@@ -1,7 +1,7 @@
-# Protein Club: Community Leader Dashboard
+# Protein Club: Protein Ambassador Dashboard
 
-A separate dashboard for **community leaders** of the EatProtein Protein Club.
-Leaders manage their community here. Every public change goes to the
+A separate dashboard for **Protein Ambassadors** ("leader" in the code) of the EatProtein Protein Club.
+Ambassadors manage their community here. Every public change goes to the
 **admin panel** (`proteinclub-admin`) for approval, and only approved content
 appears on the **website** (`proteinclub`).
 
@@ -17,9 +17,10 @@ npm run build    # production build in dist/
 npm run api      # optional: the shared demo API alone on http://localhost:3300/api
 ```
 
-## Demo mode (default, no server needed)
+## Demo mode (default for builds, no server needed)
 
-With `VITE_COMMUNITY_API_URL` empty or unset, the app runs on its own: the
+`npm run dev` uses the shared API (see `.env.development`); clear the value there to
+try this mode locally. With `VITE_COMMUNITY_API_URL` empty or unset, the app runs on its own: the
 Community API runs **in the browser** (`src/api/browserApi.js`), starting from
 `mock-api/seed.json` and saving to localStorage. This is how the static deploy
 (e.g. Vercel) works.
@@ -31,6 +32,14 @@ through the whole flow. Settings → *Reset demo data* puts everything back.
 
 `vercel.json` sends every page URL to `index.html`, so refreshing `/members`
 and other pages works on Vercel.
+
+## Adding a community
+
+My Communities → **Add New Community** opens the same Details and Rules form that
+changes a live community. It is sent as a `community` / `create` request and waits as a
+card under My Communities. When the admin approves it, the community gets its own page
+on the website, is added to the admin panel's Communities, and its card turns live here
+(`mock-api/newCommunity.js`). Names must be unique; the page address comes from the name.
 
 ## Connected to a server (website + admin panel flow)
 
@@ -49,9 +58,14 @@ The website and admin panel find the API through `VITE_COMMUNITY_API_URL`
 ## Sign in (demo)
 
 Mobile number + OTP. Any 6-digit OTP works in the demo. The login page lists
-the demo leaders; tap one to fill the number.
+the sample ambassadors; tap one to fill the number.
 
-| Leader | Mobile | Communities |
+New ambassadors apply on the website (`/protein-club/ambassador`). When the
+admin approves the application (Experts & Coaches → Ambassador applications),
+the same mobile number can sign in here. Removing the role in the admin panel
+ends the access.
+
+| Ambassador | Mobile | Communities |
 | --- | --- | --- |
 | Rohit Varma | 9848011223 | Build Muscle |
 | Priya Sharma | 9440056789 | Weight Management, Family Nutrition (switch in the header) |
@@ -60,13 +74,13 @@ the demo leaders; tap one to fill the number.
 
 ## Pages
 
-| Page | What leaders do |
+| Page | What ambassadors do |
 | --- | --- |
 | Dashboard | Members, activity, goal hit rate, member growth chart, latest requests and their status, to-do list, quick actions |
 | Community Details | Edit name, short name, category, goal, description, about, benefits, welcome message (with a preview of the website card); edit the rules |
 | Members | Search and filter; mute for 7 days; make or remove moderators; remove a member (with a reason); invite link; export CSV |
 | Posts & Moderation | Create, edit, pin, remove your posts; see what's waiting; handle reported member posts (hide / keep / restore) |
-| Challenges | Create, edit, end community challenges (length, start date, goal, coins, daily tasks); review members' daily proofs |
+| Challenges | Build community challenges like the admin panel: details plus each day's title, video, activities and assignment; save drafts; send for approval; edit or end live ones; review members' daily proofs |
 | Events | Create, edit, cancel webinars, workshops and meetups (online link or venue, seats, host) |
 | Approval Requests | Every change sent, its status, the admin's note, before/after view, history; withdraw or fix and resend |
 | Settings | Leader profile, notifications, what needs approval, reset demo data |
@@ -82,8 +96,8 @@ the demo leaders; tap one to fill the number.
 | Removing a member, changing a moderator | |
 
 A request is **Waiting for approval** → the admin **approves** (it goes live),
-**asks for changes** (the leader fixes it and sends again) or **rejects** it
-(with a note). Leaders can withdraw a request while it waits.
+**asks for changes** (the ambassador fixes it and sends again) or **rejects** it
+(with a note). Ambassadors can withdraw a request while it waits.
 
 ## Demo API (`mock-api/`)
 
@@ -99,6 +113,12 @@ over.
 | `PATCH /api/requests/:id` | Leader edits a waiting / sent-back request |
 | `POST /api/requests/:id/withdraw` | Leader |
 | `POST /api/requests/:id/review` `{ decision: approve \| reject \| changes, note, reviewer }` | Admin |
+| `POST /api/applications` | Website: apply to become a Protein Ambassador |
+| `GET /api/applications` · `POST /api/applications/:id/review` `{ decision: approve \| reject, note, reviewer, level, communities }` | Admin; approving opens the dashboard login |
+| `GET /api/ambassadors?phone=` | Leader sign-in, admin |
+| `GET /api/ambassadors/status?uid=&phone=` | Website: a member's application and role |
+| `POST /api/ambassadors` · `PATCH /api/ambassadors/:id` | Admin: role, level, communities · website: coins, streak |
+| `POST /api/referrals` · `GET /api/referrals?code=` | Website: someone joined with an invite link · leader |
 | `GET /api/published` · `GET /api/published/:communityId` | Website, leader |
 
 ## Backend APIs to build
@@ -118,6 +138,7 @@ set `VITE_COMMUNITY_API_URL` in all three projects and remove the plugin from
 | L6 | Reports in the community: list, hide, keep, restore | Hidden posts stay visible to admins |
 | L7 | Community stats: members, activity, growth | Dashboard |
 | L8 | Notifications to leaders | Approved / changes asked / rejected; new reports |
+| L9 | Ambassador applications, roles and referrals | The demo endpoints have no sign-in: the real ones must check that the caller is that member, that ambassador or an admin |
 
 Moderation data (members, proofs, reports) is demo data in the browser's
 localStorage (`src/data/seed.js`, `src/store/LeaderStore.jsx`) until L4–L7 exist.

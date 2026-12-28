@@ -14,11 +14,11 @@ function RequestDetail({ request, onClose }) {
   const navigate = useNavigate();
   const open = ["pending", "changes_requested"].includes(request.status);
   return (
-    <Modal open onClose={onClose} size="lg" title={request.summary} sub={`${TYPE_LABEL[request.type]} · ${ACTION_LABEL[request.action]} · sent ${fmtDate(request.createdAt, true)}`}
+    <Modal open onClose={onClose} size="lg" title={request.summary} sub={`${request.type === "community" ? TYPE_LABEL.community : `${TYPE_LABEL[request.type]} · ${ACTION_LABEL[request.action]}`} · sent ${fmtDate(request.createdAt, true)}`}
       footer={<>
         {open && <Button tone="ghost" icon={Undo2} onClick={async () => { await withdrawRequest(request.id); onClose(); }}>Withdraw</Button>}
         <span className="hidden flex-1 sm:block" />
-        {request.status === "changes_requested" && <Button icon={ArrowRight} onClick={() => navigate(FIX_ROUTE[request.type])}>Go and fix it</Button>}
+        {request.status === "changes_requested" && <Button icon={ArrowRight} onClick={() => navigate(request.type === "community" ? `/community/new?edit=${request.id}` : FIX_ROUTE[request.type])}>Go and fix it</Button>}
         <Button tone="outline" onClick={onClose}>Close</Button>
       </>}>
       <div className="space-y-4">

@@ -63,7 +63,7 @@ function PostEditor({ open, onClose, post, request }) {
   };
 
   return (
-    <Modal open={open} onClose={onClose} size="lg" title={request ? "Fix and send again" : post ? "Edit post" : "New post"} sub="Posted as you, under the community leader badge."
+    <Modal open={open} onClose={onClose} size="lg" title={request ? "Fix and send again" : post ? "Edit post" : "New post"} sub="Posted as you, under the Protein Ambassador badge."
       footer={<><Button tone="outline" onClick={onClose}>Cancel</Button><Button icon={MessageSquarePlus} onClick={submit} disabled={busy}>{busy ? "Sending…" : "Send for approval"}</Button></>}>
       <div className="space-y-4">
         <ApprovalNote />

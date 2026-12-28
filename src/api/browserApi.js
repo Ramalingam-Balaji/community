@@ -3,9 +3,11 @@
 // Same rules as mock-api/communityApi.js, but the data lives in this browser's
 // localStorage and starts from mock-api/seed.json. Keep the two in step.
 import seed from "../../mock-api/seed.json";
+import { checkNewCommunity, publishNewCommunity } from "../../mock-api/newCommunity.js";
 
 const KEY = "pc_leader_demo_api_v1";
 const REQUEST_TYPES = {
+  community: ["create"],
   profile: ["update"],
   rules: ["update"],
   post: ["create", "update", "delete"],
@@ -38,6 +40,7 @@ const fail = (message) => new Promise((_, reject) => setTimeout(() => reject(new
 
 /** Applies an approved request to the community's published content. */
 function applyRequest(db, req) {
+  if (req.type === "community") return publishNewCommunity(db, req, emptyPublished);
   const pub = (db.published[req.communityId] ||= emptyPublished());
   const p = req.payload || {};
   const listKey = { post: "posts", challenge: "challenges", event: "events" }[req.type];
@@ -70,22 +73,23 @@ export const browserApi = {
   listRequests: ({ communityId, status, leaderId } = {}) =>
     reply(readDb().requests.filter((r) => (!communityId || r.communityId === communityId) && (!status || r.status === status) && (!leaderId || r.leader?.id === leaderId))),
 
-  createRequest: (b) => {
+  createRequest: async (b) => {
     if (!REQUEST_TYPES[b.type]?.includes(b.action)) return fail("Unknown change type");
-    if (!b.communityId || !b.leader?.id) return fail("communityId and leader are required");
     const db = readDb();
+    const created = b.type === "community" ? checkNewCommunity(db, b.payload) : null;
+    if (!(created || b.communityId) || !b.leader?.id) return fail("communityId and leader are required");
     const at = now();
     const record = {
       id: newId("req"),
-      communityId: str(b.communityId, 80),
-      communityName: str(b.communityName, 120),
+      communityId: created?.id || str(b.communityId, 80),
+      communityName: created?.title || str(b.communityName, 120),
       type: b.type,
       action: b.action,
       targetId: str(b.targetId, 80) || (b.action === "create" ? newId(b.type) : ""),
       summary: str(b.summary, 200),
-      payload: b.payload || {},
+      payload: created?.payload || b.payload || {},
       before: b.before ?? null,
-      leader: { id: str(b.leader.id, 40), name: str(b.leader.name, 80) },
+      leader: { id: str(b.leader.id, 40), name: str(b.leader.name, 80), ...(created && { phone: str(b.leader.phone, 20) }) },
       note: str(b.note, 500),
       status: "pending",
       adminNote: "",
@@ -100,13 +104,16 @@ export const browserApi = {
     return reply(record);
   },
 
-  editRequest: (id, b) => {
+  editRequest: async (id, b) => {
     const db = readDb();
     const record = db.requests.find((r) => r.id === id);
     if (!record) return fail("Request not found");
     if (!["pending", "changes_requested"].includes(record.status)) return fail("Only pending requests can be edited");
     const at = now();
-    if (b.payload) record.payload = b.payload;
+    if (b.payload && record.type === "community") {
+      const { id: communityId, title: communityName, payload } = checkNewCommunity(db, b.payload, record.id);
+      Object.assign(record, { communityId, communityName, payload });
+    } else if (b.payload) record.payload = b.payload;
     if (b.summary) record.summary = str(b.summary, 200);
     if (b.note != null) record.note = str(b.note, 500);
     record.status = "pending";
@@ -130,14 +137,14 @@ export const browserApi = {
   },
 
   /** Demo only: plays the admin's part (in production the admin panel does this). */
-  reviewRequest: (id, { decision, note = "", reviewer = "EatProtein Admin (demo)" }) => {
+  reviewRequest: async (id, { decision, note = "", reviewer = "EatProtein Admin (demo)" }) => {
     const db = readDb();
     const record = db.requests.find((r) => r.id === id);
     if (!record) return fail("Request not found");
     if (record.status !== "pending") return fail("This request is not waiting for review");
     const status = { approve: "approved", reject: "rejected", changes: "changes_requested" }[decision];
     if (!status) return fail("decision must be approve, reject or changes");
-    if (status !== "approved" && !str(note, 500)) return fail("Add a note for the leader");
+    if (status !== "approved" && !str(note, 500)) return fail("Add a note for the ambassador");
     const at = now();
     record.status = status;
     record.adminNote = str(note, 500);
@@ -151,6 +158,9 @@ export const browserApi = {
   },
 
   published: (communityId) => reply(readDb().published[communityId] || emptyPublished()),
+
+  // Applications are approved in the admin panel, which this stand-in cannot reach.
+  findAmbassador: () => reply(null),
 
   /** Demo only: back to the seed requests and published content. */
   reset: () => {

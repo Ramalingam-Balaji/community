@@ -39,6 +39,7 @@ const serverApi = {
   editRequest: (id, body) => call(`/requests/${id}`, { method: "PATCH", body }),
   withdrawRequest: (id) => call(`/requests/${id}/withdraw`, { method: "POST", body: {} }),
   published: (communityId) => call(`/published/${encodeURIComponent(communityId)}`),
+  findAmbassador: async (phone) => (await call(`/ambassadors?phone=${encodeURIComponent(phone)}`))[0] || null,
 };
 
 export const api = DEMO_MODE ? browserApi : serverApi;

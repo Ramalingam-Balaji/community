@@ -1,85 +1,13 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Award, Camera, Check, Pencil, Square, Trophy, Video, X } from "lucide-react";
+import { Award, Camera, Check, Pencil, Square, Trash2, Trophy, Video, X } from "lucide-react";
 import { useLeader } from "../store/LeaderStore";
-import { GOALS } from "../data/seed";
 import { Badge, Button, Card, ConfirmDialog, DataTable, EmptyState, Field, Modal, PageHeader, Select, StatusBadge, Tabs, UserCell } from "../components/ui";
-import { ApiErrorBanner, ApprovalNote, OpenRequestBanner, RequestStatusBadge } from "../components/RequestParts";
-import ListEditor from "../components/ListEditor";
+import { ApiErrorBanner, OpenRequestBanner, RequestStatusBadge } from "../components/RequestParts";
+import ChallengeEditor from "../components/ChallengeEditor";
+import { DaysReview, MAX_DAYS, dayProblem } from "../components/challengeDays";
 import { useTab } from "../utils/hooks";
 import { fmtDate, fmtNum, timeAgo } from "../utils/format";
-
-const FIELDS = ["title", "subtitle", "durationDays", "startDate", "goal", "rewardCoins", "rewardPoints", "dailyTasks"];
-const pick = (o) => Object.fromEntries(FIELDS.map((k) => [k, o[k]]));
-const tomorrow = () => new Date(Date.now() + 864e5).toISOString().slice(0, 10);
-const emptyChallenge = () => ({ title: "", subtitle: "", durationDays: 21, startDate: tomorrow(), goal: "Eat More Protein", rewardCoins: 50, rewardPoints: 100, dailyTasks: ["Log every meal with its protein grams"] });
-
-function ChallengeEditor({ open, onClose, challenge, request }) {
-  const { submitChange, editRequest, community } = useLeader();
-  const [form, setForm] = useState(emptyChallenge);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    setError("");
-    setForm(request ? { ...emptyChallenge(), ...request.payload } : challenge ? { ...emptyChallenge(), ...pick(challenge) } : { ...emptyChallenge(), goal: community.goal });
-  }, [open, challenge, request, community.goal]);
-
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e?.target ? e.target.value : e }));
-
-  const submit = async () => {
-    setError("");
-    const p = {
-      ...form,
-      title: form.title.trim(),
-      subtitle: form.subtitle.trim(),
-      durationDays: Number(form.durationDays),
-      rewardCoins: Number(form.rewardCoins),
-      rewardPoints: Number(form.rewardPoints),
-      dailyTasks: form.dailyTasks.map((t) => t.trim()).filter(Boolean),
-    };
-    if (p.title.length < 5) return setError("Give the challenge a name of at least 5 characters.");
-    if (p.subtitle.length < 15) return setError("Describe the challenge in at least 15 characters.");
-    if (!challenge && p.startDate < new Date().toISOString().slice(0, 10)) return setError("The start date can't be in the past.");
-    if (p.rewardCoins < 0 || p.rewardCoins > 200) return setError("Coins must be between 0 and 200. Higher rewards need the admin's own setup.");
-    if (!p.dailyTasks.length) return setError("Add at least one daily task.");
-    setBusy(true);
-    try {
-      if (request) await editRequest(request.id, { payload: p, summary: `${request.action === "create" ? "New challenge" : "Edit challenge"}: ${p.title}` });
-      else if (challenge) await submitChange({ type: "challenge", action: "update", targetId: challenge.id, summary: `Edit challenge: ${p.title}`, payload: p, before: pick(challenge) });
-      else await submitChange({ type: "challenge", action: "create", summary: `New challenge: ${p.title}`, payload: p });
-      onClose();
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <Modal open={open} onClose={onClose} size="lg" title={request ? "Fix and send again" : challenge ? "Edit challenge" : "New community challenge"}
-      footer={<><Button tone="outline" onClick={onClose}>Cancel</Button><Button icon={Trophy} onClick={submit} disabled={busy}>{busy ? "Sending…" : "Send for approval"}</Button></>}>
-      <div className="space-y-4">
-        <ApprovalNote>The challenge appears on the website, and members can join it, once the admin approves it. Coins are paid by EatProtein.</ApprovalNote>
-        {request?.adminNote && <p className="rounded-xl bg-violet-50 px-3 py-2 text-sm text-violet-900">Admin: “{request.adminNote}”</p>}
-        {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">{error}</p>}
-        <Field label="Challenge name"><input className="input" maxLength={80} value={form.title} onChange={set("title")} placeholder="e.g. 14-Day Paneer Power" /></Field>
-        <Field label="What members do" hint={`${form.subtitle.length}/200`}><textarea rows={2} className="input" maxLength={200} value={form.subtitle} onChange={set("subtitle")} /></Field>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-          <Field label="Length"><Select value={String(form.durationDays)} onChange={set("durationDays")} options={[["7", "7 days"], ["14", "14 days"], ["21", "21 days"], ["30", "30 days"]]} /></Field>
-          <Field label="Starts on"><input type="date" className="input" min={challenge ? undefined : tomorrow()} value={form.startDate} onChange={set("startDate")} /></Field>
-          <Field label="Goal" className="col-span-2 sm:col-span-1"><Select value={form.goal} onChange={set("goal")} options={GOALS} /></Field>
-          <Field label="Coins on completion" hint="0–200"><input type="number" min="0" max="200" className="input" value={form.rewardCoins} onChange={set("rewardCoins")} /></Field>
-          <Field label="Leaderboard points"><input type="number" min="0" max="500" className="input" value={form.rewardPoints} onChange={set("rewardPoints")} /></Field>
-        </div>
-        <Field label="Daily tasks" hint="What members do every day. Members send a photo or video as proof.">
-          <ListEditor items={form.dailyTasks} onChange={set("dailyTasks")} numbered max={6} maxLength={120} placeholder="e.g. 30 g protein at breakfast" />
-        </Field>
-      </div>
-    </Modal>
-  );
-}
 
 function ChallengeCard({ c, badge, children }) {
   return (
@@ -97,7 +25,13 @@ function ChallengeCard({ c, badge, children }) {
         {c.rewardCoins != null && <Badge tone="orange"><Award size={11} /> {c.rewardCoins} coins</Badge>}
         {c.participantsCount != null && <Badge tone="gray">{fmtNum(c.participantsCount)} joined</Badge>}
       </div>
-      {c.dailyTasks?.length > 0 && (
+      {c.days?.length > 0 && (
+        <details className="mt-3">
+          <summary className="cursor-pointer text-sm font-bold text-theme-primary">See all {c.days.length} days</summary>
+          <div className="mt-2"><DaysReview days={c.days} /></div>
+        </details>
+      )}
+      {!c.days?.length && c.dailyTasks?.length > 0 && (
         <ul className="mt-3 space-y-1 text-sm">
           {c.dailyTasks.map((t) => <li key={t} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-theme-sparkle" />{t}</li>)}
         </ul>
@@ -107,12 +41,40 @@ function ChallengeCard({ c, badge, children }) {
   );
 }
 
+function Drafts({ onEdit }) {
+  const { local, updateLocal, toast } = useLeader();
+  const [deleting, setDeleting] = useState(null);
+  const drafts = local.drafts || [];
+  if (!drafts.length) return null;
+  return (
+    <section>
+      <h3 className="mb-2 text-sm font-extrabold text-theme-ink-muted">Drafts (only you can see these)</h3>
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        {drafts.map((d) => {
+          const length = Math.min(MAX_DAYS, Number(d.form.durationDays));
+          const ready = d.form.days.slice(0, length).filter((x) => !dayProblem(x)).length;
+          return (
+            <ChallengeCard key={d.id} c={{ ...d.form, title: d.form.title || "Untitled challenge", days: null }} badge={<Badge tone="gray">Draft</Badge>}>
+              <span className="w-full text-xs text-theme-ink-muted">{ready} of {length} days ready · saved {timeAgo(d.updatedAt)}</span>
+              <Button size="sm" icon={Pencil} onClick={() => onEdit({ draft: d })}>Continue</Button>
+              <Button size="sm" tone="ghost" icon={Trash2} onClick={() => setDeleting(d)}>Delete</Button>
+            </ChallengeCard>
+          );
+        })}
+      </div>
+      <ConfirmDialog open={Boolean(deleting)} title="Delete this draft?" message="Its details and day content will be lost." confirmLabel="Delete draft" onClose={() => setDeleting(null)}
+        onConfirm={() => { updateLocal("drafts", (list = []) => list.filter((x) => x.id !== deleting.id)); setDeleting(null); toast("Draft deleted.", "info"); }} />
+    </section>
+  );
+}
+
 function LiveChallenges({ onEdit }) {
   const { live, requests, openRequestFor, submitChange, withdrawRequest, toast } = useLeader();
   const [ending, setEnding] = useState(null);
   const waiting = requests.filter((r) => r.type === "challenge" && ["pending", "changes_requested"].includes(r.status) && r.action === "create");
   return (
     <div className="space-y-5">
+      <Drafts onEdit={onEdit} />
       {waiting.length > 0 && (
         <section>
           <h3 className="mb-2 text-sm font-extrabold text-theme-ink-muted">Waiting for approval</h3>
@@ -228,11 +190,11 @@ export default function Challenges() {
   const waiting = requests.filter((r) => r.type === "challenge" && ["pending", "changes_requested"].includes(r.status)).length;
   return (
     <>
-      <PageHeader title="Challenges" sub="Run challenges for your members and review their daily proofs." actions={<Button icon={Trophy} onClick={() => setEditor({})}>New challenge</Button>} />
+      <PageHeader title="Challenges" sub="Build challenges day by day, send them for approval, and review their daily proofs." actions={<Button icon={Trophy} onClick={() => setEditor({})}>New challenge</Button>} />
       <ApiErrorBanner />
       <Tabs className="mb-4" value={tab} onChange={setTab} tabs={[["live", "Challenges", live.challenges.length + waiting], ["proofs", "Proofs to review", proofCount]]} />
       {tab === "live" ? <LiveChallenges onEdit={setEditor} /> : <Proofs />}
-      <ChallengeEditor open={Boolean(editor)} onClose={() => setEditor(null)} challenge={editor?.challenge} request={editor?.request} />
+      {editor && <ChallengeEditor {...editor} onClose={() => setEditor(null)} />}
     </>
   );
 }

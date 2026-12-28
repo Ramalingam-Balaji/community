@@ -6,7 +6,7 @@ import { ApiErrorBanner } from "../components/RequestParts";
 import { downloadCsv, fmtDate, timeAgo } from "../utils/format";
 
 const WEBSITE_URL = (import.meta.env.VITE_WEBSITE_URL || "http://localhost:3000").replace(/\/$/, "");
-const ROLE_LABEL = { leader: "Leader", moderator: "Moderator", member: "Member" };
+const ROLE_LABEL = { leader: "Ambassador", moderator: "Moderator", member: "Member" };
 const roleTone = { leader: "green", moderator: "blue", member: "gray" };
 
 function RemoveModal({ member, onClose }) {
@@ -139,7 +139,7 @@ export default function Members() {
       <Card>
         <div className="flex flex-wrap gap-2 p-3 sm:gap-3 sm:p-4">
           <SearchInput value={q} onChange={setQ} placeholder="Search by name or city" className="w-full sm:w-auto sm:min-w-[220px] sm:flex-1" />
-          <Select value={role} onChange={setRole} aria-label="Filter by role" options={[["all", "All roles"], ["moderator", "Moderators"], ["member", "Members"], ["leader", "Leader"]]} className="min-w-0 flex-1 sm:w-44 sm:flex-none" />
+          <Select value={role} onChange={setRole} aria-label="Filter by role" options={[["all", "All roles"], ["moderator", "Moderators"], ["member", "Members"], ["leader", "Ambassador"]]} className="min-w-0 flex-1 sm:w-44 sm:flex-none" />
           <Select value={status} onChange={setStatus} aria-label="Filter by status" options={[["all", "All statuses"], ["active", "Active"], ["muted", "Muted"]]} className="min-w-0 flex-1 sm:w-44 sm:flex-none" />
         </div>
         <DataTable columns={columns} rows={rows} empty="No members match." />
